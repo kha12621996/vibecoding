@@ -44,7 +44,9 @@
     minus: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"></path></svg>',
     plus: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>',
     close: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
+    closeSm: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
     cal: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>',
+    multi: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg>',
     search: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#55595d" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>'
   };
 
@@ -261,7 +263,9 @@
     query: '',
     zoom: 0.8,
     toast: '',
-    nextId: 1000
+    nextId: 1000,
+    multi: false,
+    multiSel: []
   };
 
   function setState(patch) {
@@ -281,12 +285,19 @@
     var g = dateAt(di).getDay(), w = {};
     if (g >= 1 && g <= 5) w[g] = true;
     var st = D.seatById[id];
-    setState({ view: 'plan', floor: st ? st.floor : state.floor, dateIdx: di, selected: id, panelOpen: true, mode: 'single', weekdays: w, untilIdx: MAX, bookFor: D.me });
+    setState({ view: 'plan', multi: false, multiSel: [], floor: st ? st.floor : state.floor, dateIdx: di, selected: id, panelOpen: true, mode: 'single', weekdays: w, untilIdx: MAX, bookFor: D.me });
   }
 
-  function planFor(seat) {
+  function weekdayOf(idx) {
+    var g = dateAt(idx).getDay(), w = {};
+    if (g >= 1 && g <= 5) w[g] = true;
+    return w;
+  }
+
+  // Termine (Tagesindizes), die der aktuelle Buchungsmodus abdeckt
+  function dateIdxs() {
     var idxs = [];
-    if (state.mode === 'single') idxs = [state.dateIdx];
+    if (state.mode === 'single') { if (!isWk(dateAt(state.dateIdx))) idxs = [state.dateIdx]; }
     else {
       var until = Math.max(state.dateIdx, Math.min(MAX, state.untilIdx));
       for (var i = state.dateIdx; i <= until; i++) {
@@ -294,17 +305,81 @@
         if (!isWk(dt) && state.weekdays[dt.getDay()]) idxs.push(i);
       }
     }
-    return idxs.map(function (i) {
+    return idxs;
+  }
+
+  function planFor(seat) {
+    return dateIdxs().map(function (i) {
       var dt = dateAt(i), k = key(dt), seatB = null, perB = null;
       state.bookings.forEach(function (b) {
         if (b.date !== k) return;
         if (b.seat === seat.id) seatB = b;
         if (b.person === state.bookFor) perB = b;
       });
-      var ok = !seatB && !perB;
-      var status = ok ? 'frei' : (seatB ? 'belegt von ' + seatB.person : 'hat schon Platz ' + perB.seat);
+      var ok = !seatB;
+      var status = seatB ? 'belegt von ' + seatB.person : (perB ? 'frei, zusätzlich zu ' + perB.seat : 'frei');
       return { key: k, idx: i, label: fmt(dt), ok: ok, status: status, color: ok ? '#2e7d32' : '#e22126' };
     });
+  }
+
+  // ---------- Mehrfachbuchung ----------
+  function toggleMultiMode() {
+    if (state.multi) { setState({ multi: false, multiSel: [] }); return; }
+    setState({ multi: true, multiSel: [], panelOpen: false, selected: null, mode: 'single', weekdays: weekdayOf(state.dateIdx), untilIdx: MAX });
+  }
+
+  function toggleMulti(id) {
+    var seat = D.seatById[id];
+    var list = state.multiSel.slice(), pos = -1;
+    list.forEach(function (e, i) { if (e.seat === id) pos = i; });
+    if (pos >= 0) { list.splice(pos, 1); setState({ multiSel: list }); return; }
+    var cur = dateAt(state.dateIdx), k = key(cur);
+    if (seat.fixed) { flash('Platz ' + id + ' ist fest vergeben.'); return; }
+    if (isWk(cur)) { flash('Am Wochenende sind keine Buchungen möglich.'); return; }
+    var taken = null;
+    state.bookings.forEach(function (b) { if (b.date === k && b.seat === id) taken = b; });
+    if (taken) { flash('Platz ' + id + ' ist am ' + fmt(cur) + ' belegt von ' + taken.person + '.'); return; }
+    list.push({ seat: id, person: D.me });
+    setState({ multiSel: list });
+  }
+
+  function multiPlan() {
+    var rows = [];
+    var missing = state.multiSel.some(function (e) { return !e.person; });
+    dateIdxs().forEach(function (i) {
+      var dt = dateAt(i), k = key(dt);
+      state.multiSel.forEach(function (e) {
+        var seatB = null, perB = null;
+        state.bookings.forEach(function (b) {
+          if (b.date !== k) return;
+          if (b.seat === e.seat) seatB = b;
+          if (e.person && b.person === e.person) perB = b;
+        });
+        var ok = !!e.person && !seatB;
+        var status = !e.person ? 'Person fehlt' : (seatB ? 'belegt von ' + seatB.person : e.person + (perB ? ' (zusätzlich zu ' + perB.seat + ')' : ''));
+        rows.push({ key: k, seat: e.seat, person: e.person, label: fmtShort(dt) + ' · ' + e.seat, ok: ok, status: status, color: ok ? '#2e7d32' : '#e22126' });
+      });
+    });
+    return { rows: rows, missing: missing };
+  }
+
+  function multiBook() {
+    var mp = multiPlan();
+    if (mp.missing) return;
+    var ok = mp.rows.filter(function (r) { return r.ok; });
+    if (!ok.length) return;
+    var nid = state.nextId, seriesBy = {}, perSeat = {};
+    ok.forEach(function (r) { perSeat[r.seat] = (perSeat[r.seat] || 0) + 1; });
+    if (state.mode === 'weekly') Object.keys(perSeat).forEach(function (k) { if (perSeat[k] > 1) seriesBy[k] = 'S' + (nid++); });
+    var add = ok.map(function (r) { return { id: 'n' + (nid++), seat: r.seat, date: r.key, person: r.person, bookedBy: D.me, series: seriesBy[r.seat] || null }; });
+    var skipped = mp.rows.length - ok.length, seatsN = Object.keys(perSeat).length;
+    var msg = (add.length === 1 ? '1 Buchung' : add.length + ' Buchungen') + ' auf ' + (seatsN === 1 ? '1 Platz' : seatsN + ' Plätzen') + ' angelegt.' +
+      (skipped ? ' ' + skipped + (skipped === 1 ? ' Termin' : ' Termine') + ' übersprungen.' : '');
+    state.bookings = state.bookings.concat(add);
+    state.nextId = nid;
+    state.multi = false;
+    state.multiSel = [];
+    flash(msg);
   }
 
   function book() {
@@ -456,7 +531,8 @@
     }).join('');
 
     var seats = F.seats.map(function (seat) {
-      var b = v.occ[seat.id], isSel = !!v.sel && seat.id === v.sel.id;
+      var inMulti = state.multi && state.multiSel.some(function (e) { return e.seat === seat.id; });
+      var b = v.occ[seat.id], isSel = (!state.multi && !!v.sel && seat.id === v.sel.id) || inMulti;
       var bg = '#ffffff', fg = '#000046', bd = '#000046', text = String(seat.num), fs = 12, st = 'frei';
       if (seat.fixed) { bg = '#d4d6d7'; bd = '#8a8d91'; fg = '#55595d'; text = '–'; st = 'fest vergeben'; }
       else if (v.weekend) { bg = '#f4f4f8'; bd = '#d4d6d7'; fg = '#6b6e72'; st = 'Wochenende'; }
@@ -484,11 +560,16 @@
               '<span><span class="sw taken" aria-hidden="true"></span>belegt</span>' +
               '<span><span class="sw mine" aria-hidden="true"></span>meine Buchung</span>' +
               '<span><span class="sw fixed" aria-hidden="true"></span>fest vergeben</span>' +
+              '<span><span class="sw picked" aria-hidden="true"></span>ausgewählt</span>' +
             '</div>' +
+            '<div class="plan-actions">' +
+            '<button type="button" class="btn multi-btn" data-action="multi-toggle" data-fk="multi-toggle" aria-pressed="' + state.multi + '">' + ICON.multi +
+              '<span>' + (state.multi ? 'Mehrfachauswahl beenden' : 'Mehrere Plätze buchen') + '</span></button>' +
             '<div class="zoom">' +
               '<button type="button" class="icon-btn" aria-label="Verkleinern" data-action="zoom" data-arg="-1" data-fk="zoom-out">' + ICON.minus + '</button>' +
               '<span class="zoom-val">' + Math.round(z * 100) + ' %</span>' +
               '<button type="button" class="icon-btn" aria-label="Vergrößern" data-action="zoom" data-arg="1" data-fk="zoom-in">' + ICON.plus + '</button>' +
+            '</div>' +
             '</div>' +
           '</div>' +
           (v.weekend ? '<div class="note" role="note">' + esc(fmt(v.cur)) + ': Am Wochenende sind keine Buchungen möglich.</div>' : '') +
@@ -504,9 +585,11 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<span class="hint">Platz anklicken, um ihn zu buchen oder die Belegung zu sehen. Die Belegung ist Beispieldatenbestand.</span>' +
+          '<span class="hint">' + (state.multi
+            ? 'Mehrfachauswahl aktiv: freie Plätze anklicken, um sie hinzuzufügen oder zu entfernen.'
+            : 'Platz anklicken, um ihn zu buchen oder die Belegung zu sehen.') + ' Die Belegung ist Beispieldatenbestand.</span>' +
         '</section>' +
-        (v.sel ? renderPanel(v) : '') +
+        (state.multi ? renderMultiPanel(v) : (v.sel ? renderPanel(v) : '')) +
       '</div>';
   }
 
@@ -552,45 +635,19 @@
       var rows = planFor(sel);
       var okCount = rows.filter(function (r) { return r.ok; }).length;
 
-      var wds = [1, 2, 3, 4, 5].map(function (g) {
-        return '<button type="button" data-action="wd" data-arg="' + g + '" data-fk="wd-' + g + '" aria-pressed="' + !!state.weekdays[g] + '">' + ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr'][g] + '</button>';
-      }).join('');
-
-      var untilOpts = [];
-      for (var u = state.dateIdx; u <= MAX; u++) {
-        var ud = dateAt(u);
-        if (!isWk(ud)) untilOpts.push({ value: String(u), label: fmt(ud) });
-      }
-      var untilVal = untilOpts.length ? untilOpts[untilOpts.length - 1].value : '';
-      untilOpts.forEach(function (o) { if (+o.value <= state.untilIdx) untilVal = o.value; });
-      var untilHtml = untilOpts.map(function (o) {
-        return '<option value="' + o.value + '"' + (o.value === untilVal ? ' selected' : '') + '>' + esc(o.label) + '</option>';
-      }).join('');
-
-      var peopleOpts = [{ value: v.ME, label: v.ME + ' (ich)' }].concat(
-        D.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-          .map(function (p) { return { value: p.name, label: p.name + ' · ' + p.team }; })
-      ).map(function (o) {
-        return '<option value="' + esc(o.value) + '"' + (o.value === state.bookFor ? ' selected' : '') + '>' + esc(o.label) + '</option>';
-      }).join('');
-
-      var rowsHtml = rows.map(function (r) {
-        return '<div class="check-row"><span>' + esc(r.label) + '</span><span class="st" style="color:' + r.color + '">' + esc(r.status) + '</span></div>';
-      }).join('');
+      var rowsHtml = checkRows(rows);
       if (!rows.length) rowsHtml = '<span class="check-empty">Bitte mindestens einen Wochentag wählen.</span>';
 
       html += '<div class="stack g20">' +
-        '<div class="seg" role="group" aria-label="Buchungsart">' +
+        '<div class="seg three" role="group" aria-label="Buchungsart">' +
           '<button type="button" data-action="mode" data-arg="single" data-fk="mode-single" aria-pressed="' + isSingle + '">Einfache Buchung</button>' +
           '<button type="button" data-action="mode" data-arg="weekly" data-fk="mode-weekly" aria-pressed="' + !isSingle + '">Wöchentlich</button>' +
+          '<button type="button" data-action="to-multi" data-fk="to-multi" aria-pressed="false">Mehrere Plätze</button>' +
         '</div>' +
         (isSingle
           ? '<div class="single-box">' + ICON.cal + '<div class="stack" style="gap:0"><span style="font-size:16px;font-weight:700">Ganztags</span><span class="hint">' + esc(curLabel) + '</span></div></div>'
-          : '<div class="stack g16">' +
-              '<div class="stack g8"><span id="wt" class="hint">Wochentage</span><div class="wds" role="group" aria-labelledby="wt">' + wds + '</div></div>' +
-              '<label class="field lg">Wiederholen bis<select class="select" id="until">' + untilHtml + '</select></label>' +
-            '</div>') +
-        '<label class="field lg">Buchung für<select class="select" id="bookfor">' + peopleOpts + '</select></label>' +
+          : weeklyFields('wt')) +
+        '<label class="field lg">Buchung für<select class="select" id="bookfor">' + personOptions(state.bookFor, false) + '</select></label>' +
         '<div class="stack g8">' +
           '<span class="hint">' + esc(isSingle ? 'Prüfung' : 'Termine der Serie: ' + okCount + ' von ' + rows.length + ' buchbar') + '</span>' +
           '<div class="check-list">' + rowsHtml + '</div>' +
@@ -602,6 +659,100 @@
         '</div>' +
       '</div>';
     }
+
+    return html + '</aside>';
+  }
+
+  // Gemeinsame Bausteine für Einzel- und Mehrfachbuchung
+  function personOptions(selected, withEmpty) {
+    var opts = [{ value: D.me, label: D.me + ' (ich)' }].concat(
+      D.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
+        .map(function (p) { return { value: p.name, label: p.name + ' · ' + p.team }; })
+    );
+    if (withEmpty) opts.unshift({ value: '', label: 'Person wählen' });
+    return opts.map(function (o) {
+      return '<option value="' + esc(o.value) + '"' + (o.value === selected ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+    }).join('');
+  }
+
+  function weeklyFields(labelId) {
+    var wds = [1, 2, 3, 4, 5].map(function (g) {
+      return '<button type="button" data-action="wd" data-arg="' + g + '" data-fk="wd-' + g + '" aria-pressed="' + !!state.weekdays[g] + '">' + ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr'][g] + '</button>';
+    }).join('');
+    var untilOpts = [];
+    for (var u = state.dateIdx; u <= MAX; u++) {
+      var ud = dateAt(u);
+      if (!isWk(ud)) untilOpts.push({ value: String(u), label: fmt(ud) });
+    }
+    var untilVal = untilOpts.length ? untilOpts[untilOpts.length - 1].value : '';
+    untilOpts.forEach(function (o) { if (+o.value <= state.untilIdx) untilVal = o.value; });
+    var untilHtml = untilOpts.map(function (o) {
+      return '<option value="' + o.value + '"' + (o.value === untilVal ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+    }).join('');
+    return '<div class="stack g16">' +
+      '<div class="stack g8"><span id="' + labelId + '" class="hint">Wochentage</span><div class="wds" role="group" aria-labelledby="' + labelId + '">' + wds + '</div></div>' +
+      '<label class="field lg">Wiederholen bis<select class="select" id="until">' + untilHtml + '</select></label>' +
+    '</div>';
+  }
+
+  function checkRows(rows) {
+    return rows.map(function (r) {
+      return '<div class="check-row"><span>' + esc(r.label) + '</span><span class="st" style="color:' + r.color + '">' + esc(r.status) + '</span></div>';
+    }).join('');
+  }
+
+  function renderMultiPanel(v) {
+    var n = state.multiSel.length, isSingle = state.mode === 'single';
+    var title = n === 0 ? 'Plätze wählen' : (n === 1 ? '1 Platz gewählt' : n + ' Plätze gewählt');
+    var html = '' +
+      '<aside class="panel" aria-label="Mehrfachbuchung">' +
+        '<div class="panel-head">' +
+          '<div class="stack"><span class="hint">Mehrfachbuchung</span><h2>' + esc(title) + '</h2></div>' +
+          '<button type="button" class="icon-btn plain" aria-label="Mehrfachbuchung beenden" data-action="multi-toggle" data-fk="multi-close">' + ICON.close + '</button>' +
+        '</div>' +
+        '<div class="panel-date">' + esc(fmt(v.cur)) + '</div>';
+
+    if (!n) {
+      html += '<p class="text">Klicke im Plan auf freie Plätze, um sie auszuwählen. Ein zweiter Klick nimmt einen Platz wieder heraus. Jeder Platz bekommt eine Person, z. B. für ein Teamtreffen.</p>';
+      return html + '</aside>';
+    }
+
+    var mp = multiPlan();
+    var okN = mp.rows.filter(function (r) { return r.ok; }).length;
+    var msg = v.weekend ? 'Am Wochenende sind keine Buchungen möglich.'
+      : (mp.missing ? 'Bitte für jeden Platz eine Person wählen.'
+      : (!mp.rows.length ? 'Bitte mindestens einen Wochentag wählen.' : ''));
+    var cannot = !!msg || okN === 0;
+
+    var entries = state.multiSel.map(function (e) {
+      var st = D.seatById[e.seat];
+      var team = st && st.team ? 'Team ' + st.team : 'Raum ' + (st ? st.room : '');
+      return '<div class="multi-entry">' +
+        '<label class="field lg multi-field"><span><b style="color:#000046">Platz ' + esc(e.seat) + '</b> · ' + esc(team) + '</span>' +
+          '<select class="select" id="mp-' + esc(e.seat) + '" data-seat="' + esc(e.seat) + '">' + personOptions(e.person, true) + '</select>' +
+        '</label>' +
+        '<button type="button" class="icon-btn" aria-label="Platz ' + esc(e.seat) + ' entfernen" data-action="multi-remove" data-arg="' + esc(e.seat) + '">' + ICON.closeSm + '</button>' +
+      '</div>';
+    }).join('');
+
+    html += '<div class="stack g20">' +
+      '<div class="stack" style="gap:0">' + entries + '</div>' +
+      '<div class="seg" role="group" aria-label="Buchungsart">' +
+        '<button type="button" data-action="mode" data-arg="single" data-fk="mmode-single" aria-pressed="' + isSingle + '">Nur dieser Tag</button>' +
+        '<button type="button" data-action="mode" data-arg="weekly" data-fk="mmode-weekly" aria-pressed="' + !isSingle + '">Wöchentlich</button>' +
+      '</div>' +
+      (isSingle ? '' : weeklyFields('wt2')) +
+      '<div class="stack g8">' +
+        '<span class="hint">' + okN + ' von ' + mp.rows.length + ' Buchungen möglich</span>' +
+        '<div class="check-list tall">' + checkRows(mp.rows) + '</div>' +
+      '</div>' +
+      (msg ? '<p class="text small alert" role="alert">' + esc(msg) + '</p>' : '') +
+      '<p class="text small">Buchungen sind höchstens ' + MAX + ' Tage im Voraus möglich, also bis ' + esc(fmt(v.maxDate)) + '. Belegte Termine werden übersprungen.</p>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn primary wide" data-action="multi-book" data-fk="multi-book"' + (cannot ? ' disabled' : '') + '>' + (okN > 1 ? okN + ' Buchungen anlegen' : 'Buchen') + '</button>' +
+        '<button type="button" class="btn wide" data-action="multi-clear" data-fk="multi-clear">Auswahl leeren</button>' +
+      '</div>' +
+    '</div>';
 
     return html + '</aside>';
   }
@@ -748,7 +899,14 @@
         var z = Math.round((state.zoom + 0.1 * (+arg)) * 10) / 10;
         setState({ zoom: Math.min(1.4, Math.max(0.5, z)) });
         break;
-      case 'seat': openSeat(arg); break;
+      case 'seat': if (state.multi) toggleMulti(arg); else openSeat(arg); break;
+      case 'multi-toggle': toggleMultiMode(); break;
+      case 'to-multi':
+        setState({ multi: true, multiSel: state.selected ? [{ seat: state.selected, person: state.bookFor }] : [], panelOpen: false, selected: null });
+        break;
+      case 'multi-remove': setState({ multiSel: state.multiSel.filter(function (x) { return x.seat !== arg; }) }); break;
+      case 'multi-clear': setState({ multiSel: [] }); break;
+      case 'multi-book': multiBook(); break;
       case 'open': openSeat(arg, +el.getAttribute('data-idx')); break;
       case 'close': setState({ panelOpen: false }); break;
       case 'mode': setState({ mode: arg }); break;
@@ -765,7 +923,11 @@
 
   root.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'floor') setState({ floor: t.value, panelOpen: false, selected: null });
+    if (t.getAttribute('data-seat')) {
+      var seatId = t.getAttribute('data-seat'), person = t.value;
+      setState({ multiSel: state.multiSel.map(function (x) { return x.seat === seatId ? { seat: x.seat, person: person } : x; }) });
+    }
+    else if (t.id === 'floor') setState({ floor: t.value, panelOpen: false, selected: null, multiSel: [] });
     else if (t.id === 'until') setState({ untilIdx: parseInt(t.value, 10) });
     else if (t.id === 'bookfor') setState({ bookFor: t.value });
     else if (t.id === 'datum') {

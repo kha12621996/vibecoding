@@ -7,11 +7,16 @@ mit interaktivem Grundriss (2. OG FEL, 3. OG SÜD FEL).
 
 - **Buchungsübersicht** – Grundriss mit Belegung pro Tag, Zoom, Auslastungsanzeige, Tagesleiste (bis 20 Tage im Voraus)
 - **Buchen** – Einzelbuchung oder wöchentliche Serie, Buchung für Kolleg:innen, Konfliktprüfung je Termin
+- **Mehrere Plätze buchen** – mehrere freie Plätze im Plan wählen, jedem Platz eine Person zuordnen (z. B. Teamtreffen), einmalig oder wöchentlich
 - **Meine Buchungen** – Liste mit „Auf Plan“ und Stornieren (Einzeltermin oder ganze Serie)
 - **Mitarbeitende suchen** – nach Name oder Team, inkl. Übersicht „Vor Ort am …“
 
 Die Belegung ist ein Beispieldatenbestand, der deterministisch relativ zum heutigen Datum erzeugt wird.
 Buchungen werden nur im Arbeitsspeicher gehalten (kein Backend, keine Persistenz).
+
+## Download
+
+`platzreservierung-fisp.zip` enthält die komplette Webseite zum Entpacken und Öffnen.
 
 ## Aufbau
 
