@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallenkick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body style="background:#0B0B0E;color:#F5F5F5;margin:0">
+<main class="wrap">
+  <header class="scoreboard">
+    <div class="team t0"><span class="tname" id="tn0">Home</span><span class="score" id="s0">0</span></div>
+    <div class="clock">
+      <span class="half" id="half">1. HALBZEIT</span>
+      <span class="time" id="time">01:30</span>
+    </div>
+    <div class="team t1"><span class="score" id="s1">0</span><span class="tname" id="tn1">Away</span></div>
+  </header>
+
+  <div class="stage">
+    <canvas id="pitch"></canvas>
+    <div class="power" id="power"><div class="fill" id="powerFill"></div></div>
+    <button class="menubtn" id="menuBtn" type="button">☰ Menü</button>
+    <div class="overlay" id="overlay" style="background:#0B0B0E">
+      <h1 id="ovTitle">HALLENKICK</h1>
+      <p id="ovText">5 gegen 5 in der Halle. Klicke, um das Spiel bereitzumachen.</p>
+      <p id="clickHint" class="clickhint">▶ Mit Mausklick starten</p>
+      <div class="teams hidden" id="tnames">
+        <div class="tcols">
+          <div id="clubGrid"></div>
+        </div>
+        <div class="tbtns">
+          <button id="tnBack" type="button">Zurück ins Menü</button>
+          <button id="tnOk" type="button">Bestätigen</button>
+        </div>
+      </div>
+      <div class="teams hidden" id="parties">
+        <div class="tcols">
+          <div><h3 class="sidehead">Deine Mannschaft</h3><div class="cgrid1" id="partyHome"></div></div>
+          <div><h3 class="sidehead">Gegner</h3><div class="cgrid1" id="partyAway"></div></div>
+        </div>
+        <div class="tbtns">
+          <button id="partyBack" type="button">Zurück ins Menü</button>
+          <button id="partyOk" type="button">Bestätigen</button>
+        </div>
+      </div>
+      <div class="teams hidden" id="teams">
+        <div class="cols4" id="clubCols"></div>
+        <div class="tgrid" id="tgrid"></div>
+        <div class="tbtns">
+          <button id="teamsBack" type="button">Zurück</button>
+          <button id="teamsOk" type="button">Bestätigen</button>
+        </div>
+      </div>
+      <div class="menu hidden" id="menu">
+        <button id="resumeBtn" type="button" disabled>Spiel fortsetzen</button>
+        <button id="startBtn" type="button">Anpfiff</button>
+        <button id="teamNamesBtn" type="button">Mannschaft wählen</button>
+        <button id="partyBtn" type="button">Partie wählen</button>
+        <button id="teamsBtn" type="button">Spielernamen ändern</button>
+        <label class="vol">Lautstärke
+          <input type="range" id="vol" min="0" max="100" value="70">
+          <span id="volVal">70</span>
+        </label>
+        <label class="vol">Spielzeit pro Halbzeit
+          <select id="duration">
+            <option value="60">1 Min.</option>
+            <option value="90" selected>1:30 Min.</option>
+            <option value="180">3 Min.</option>
+            <option value="300">5 Min.</option>
+          </select>
+        </label>
+        <label class="vol">Schwierigkeit (CPU)
+          <select id="difficulty">
+            <option value="leicht">Leicht – Kreisliga</option>
+            <option value="mittel" selected>Mittel – Bezirksliga</option>
+            <option value="schwer">Schwer – Landesliga</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <section class="pad" id="pad" aria-label="Steuerung für Touch">
+    <div class="dpad">
+      <button data-k="up" type="button" aria-label="Hoch">▲</button>
+      <button data-k="left" type="button" aria-label="Links">◀</button>
+      <button data-k="right" type="button" aria-label="Rechts">▶</button>
+      <button data-k="down" type="button" aria-label="Runter">▼</button>
+    </div>
+    <div class="acts">
+      <button data-k="shoot" class="b-shoot" type="button">Schuss</button>
+      <button data-k="pass" type="button">Pass</button>
+      <button data-k="cross" type="button">Flanke</button>
+      <button data-k="slide" type="button">Grätsche</button>
+      <button data-k="tackle" type="button">Tackling</button>
+      <button data-k="switch" type="button">Wechsel</button>
+      <button data-k="call" type="button">Anspiel</button>
+    </div>
+  </section>
+
+  <p class="help">
+    Pfeiltasten / WASD: laufen · Leertaste: Schuss (halten = laden) · E: Pass · F: Flanke ·
+    G: Grätsche · T: Tackling · Q: Wechsel · I: Anspiel
+  </p>
+</main>
+<script src="engine.js"></script>
+<script src="update.js"></script>
+<script src="ai.js"></script>
+<script src="render.js"></script>
+<script src="names.js"></script>
+<script src="clubs.js"></script>
+<script src="teamnames.js"></script>
+<script src="menu.js"></script>
+<script src="input.js"></script>
+</body>
+</html>

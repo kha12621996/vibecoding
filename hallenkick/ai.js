@@ -1,0 +1,269 @@
+// Hallenkick – KI der Mitspieler, Torwart, Spielfluss und Hauptschleife
+function scoreGoal(team) {
+  if (!state.running) return;
+  state.score[team]++;
+  $('s' + team).textContent = state.score[team];
+  popup('TOR!', teamColor(team), true);
+  sfx('goal');
+  burst(state.ball.x, state.ball.y, teamColor(team), 40);
+  state.shake = 0.35;
+  state.running = false;
+  const id = state.matchId;
+  setTimeout(() => {
+    if (id !== state.matchId || state.matchOver) return; // inzwischen neues Spiel oder Ende
+    state.running = true; resetPositions(1 - team);
+  }, 1500);
+}
+
+// Werte der eigenen Mannschaft ohne eigene Stufe (wie bisher)
+const LEGACY = { speed: 1, think: [0.7, 1.3], shoot: 0.6, aim: 60, err: 0, gk: 230 };
+
+// Spielerprofil: eigene Stufe für jeden Spieler (beide Teams), sonst Stufe der CPU bzw. Grundwerte
+function profile(p) {
+  const own = ((state.names.pdiff || [])[p.team] || [])[p.idx];
+  if (own) return DIFFS[own];
+  return p.team === 1 ? DIFFS[DIFF] : LEGACY;
+}
+function spd(p) { return profile(p).speed; }
+function gkSpeed(p) { return profile(p).gk; }
+function errChance(p) { return profile(p).err; }
+function aimNoise(p) { return profile(p).aim; }
+function shootChance(p) { return profile(p).shoot; }
+function think(p) {
+  const [a, b] = profile(p).think;
+  return a + Math.random() * (b - a);
+}
+
+function aiPlayer(p, dt) {
+  const b = state.ball;
+  const hasBall = b.owner >= 0;
+  const ownerIsMe = hasBall && state.players[b.owner].team === p.team;
+  const enemyHasBall = hasBall && !ownerIsMe;
+  p.aiT -= dt;
+
+  if (p.gk) {
+    // Torwart: bleibt im eigenen Tor, fährt zum Ball
+    const gx = ownGoalX(p.team) + (ownGoalX(p.team) < W / 2 ? 14 : -14);
+    const ty = Math.min(GOAL_BOT - 10, Math.max(GOAL_TOP + 10, b.y));
+    moveTowards(p, gx, ty, gkSpeed(p), dt);
+    if (hasBall && state.players[b.owner] === p) { passOrClear(p); }
+    else if (!hasBall && dist(p.x, p.y, b.x, b.y) < 22 && b.z < 6 && p.cool <= 0) {
+      b.owner = state.players.indexOf(p); b.vx = 0; b.vy = 0;
+    }
+    return;
+  }
+
+  // Spieler mit Ball: schießen, abspielen oder vorwärts ziehen
+  if (hasBall && state.players[b.owner] === p) {
+    if (p.aiT <= 0) {
+      p.aiT = think(p);
+      const gx = attackX(p.team);
+      if (Math.abs(gx - p.x) < 260 && Math.random() < shootChance(p)) {
+        const ang = Math.atan2(H / 2 - p.y + (Math.random() - 0.5) * aimNoise(p), gx - p.x);
+        kick(p, Math.cos(ang), Math.sin(ang), 560 + Math.random() * 300);
+        popup('SCHUSS', teamColor(p.team));
+        return;
+      }
+      // Anspiel auf den besten freien Mitspieler statt zufällig
+      const target = bestPassTarget(p);
+      if (target && Math.random() < 0.75) {
+        kick(p, target.x - p.x, target.y - p.y, 430);
+        return;
+      }
+    }
+    // Fehler am Ball: der CPU-Spieler verliert ihn gelegentlich
+    if (Math.random() < errChance(p) * dt) { kick(p, Math.random() - 0.5, Math.random() - 0.5, 180); return; }
+    moveTowards(p, attackX(p.team), H / 2 + Math.sin(performance.now() / 700 + p.idx) * 120, MOVE_SPEED * 0.9 * spd(p), dt);
+    return;
+  }
+
+  // Ballnahe Feldspieler verfolgen den losen Ball
+  const closest = nearestFieldIdx(p.team, b.x, b.y);
+  if (!hasBall && p.idx === closest) {
+    moveTowards(p, b.x, b.y, MOVE_SPEED * 1.05 * spd(p), dt);
+    return;
+  }
+  // Sonst Positionsspiel: Angriff abseits des Balls, Pressing oder Raumdeckung
+  const t = fieldTarget(p);
+  const pressing = enemyHasBall && fieldRank(p, b.x, b.y) < 2;
+  moveTowards(p, clampX(t.x), clampY(t.y), MOVE_SPEED * (pressing ? 1.05 : 0.9) * spd(p), dt);
+  if (pressing) {
+    const o = state.players[b.owner];
+    if (dist(p.x, p.y, o.x, o.y) < 34 && p.cool <= 0 && Math.random() < 0.01) {
+      p.slide = 0.3; p.slideDir = [Math.cos(p.face), Math.sin(p.face)];
+    }
+  }
+}
+
+function clampX(x) { return Math.min(FR - 30, Math.max(FL + 30, x)); }
+function clampY(y) { return Math.min(FB - 25, Math.max(FT + 25, y)); }
+
+// Rang eines Feldspielers nach Abstand zu einem Punkt (0 = am nächsten)
+function fieldRank(p, x, y) {
+  const list = state.players
+    .filter((q) => q.team === p.team && !q.gk)
+    .sort((a, c) => dist(a.x, a.y, x, y) - dist(c.x, c.y, x, y));
+  return list.indexOf(p);
+}
+
+// Zielpunkt eines Feldspielers ohne Ball
+function fieldTarget(p) {
+  const b = state.ball;
+  const owner = b.owner >= 0 ? state.players[b.owner] : null;
+  const dir = attackX(p.team) > W / 2 ? 1 : -1;
+  const lanes = [0.15, 0.85, 0.35, 0.65];
+  const lane = lanes[(p.idx - 1 + 4) % 4];
+  const wob = Math.sin(performance.now() / 900 + p.idx * 1.7) * 35;
+  const laneY = FT + (FB - FT) * lane + wob;
+
+  if (owner && owner.team === p.team) {
+    // Eigener Ballbesitz: anbieten und in freie Räume laufen
+    return { x: owner.x + dir * (110 + p.idx * 20), y: laneY };
+  }
+  if (owner) {
+    // Gegner hat den Ball: die zwei nächsten pressen, die anderen decken den Raum zum eigenen Tor
+    if (fieldRank(p, owner.x, owner.y) < 2) return { x: owner.x, y: owner.y };
+    return { x: b.x + (ownGoalX(p.team) - b.x) * 0.4, y: (b.y + homePos(p.team, p.idx).y) / 2 };
+  }
+  // Loser Ball: zweiter Spieler bietet sich zum Anspiel an, die anderen gehen in die Tiefe
+  if (fieldRank(p, b.x, b.y) === 1) return { x: b.x - dir * 90, y: b.y + (p.idx % 2 ? 70 : -70) };
+  return { x: b.x + dir * 120, y: laneY };
+}
+
+// Bester freier Mitspieler als Anspielpunkt (Vorwärtsdrang, Freiraum, Entfernung)
+function bestPassTarget(p) {
+  const dir = attackX(p.team) > W / 2 ? 1 : -1;
+  let best = null, bs = -Infinity;
+  state.players.forEach((q) => {
+    if (q.team !== p.team || q === p || q.gk) return;
+    const d = dist(p.x, p.y, q.x, q.y);
+    if (d < 60 || d > 380) return;
+    let open = 999;
+    state.players.forEach((o) => { if (o.team !== p.team) open = Math.min(open, dist(o.x, o.y, q.x, q.y)); });
+    const sc = (q.x - p.x) * dir / 100 + Math.min(open, 120) / 40 - d / 200;
+    if (sc > bs) { bs = sc; best = q; }
+  });
+  if (!best || bs < -0.5) return null;
+  return { x: best.x + best.vx * 0.3, y: best.y + best.vy * 0.3 };
+}
+
+function nearestFieldIdx(team, x, y) {
+  let best = -1, bd = Infinity;
+  state.players.forEach((p, i) => {
+    if (p.team !== team || p.gk) return;
+    const d = dist(p.x, p.y, x, y);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return state.players[best] ? state.players[best].idx : -1;
+}
+
+function passOrClear(p) {
+  const b = state.ball;
+  if (p.aiT > 0) return;
+  p.aiT = 0.8;
+  kick(p, Math.cos(p.face) * 1 + (Math.random() - 0.5), (Math.random() - 0.5) * 2, 420);
+}
+
+// Halbzeit / Spielende, Zeit läuft
+function tickClock(dt) {
+  state.timeLeft -= dt;
+  if (state.timeLeft <= 0) {
+    if (state.half === 1) {
+      state.half = 2; state.timeLeft = HALF_TIME;
+      popup('HALBZEIT', '#FF8A00', true);
+      sfx('whistle');
+      $('half').textContent = '2. HALBZEIT';
+      state.running = false;
+      const id = state.matchId;
+      setTimeout(() => {
+        if (id !== state.matchId || state.matchOver) return;
+        state.running = true; resetPositions(1);
+      }, 1800);
+    } else {
+      endGame();
+    }
+  }
+}
+
+function endGame() {
+  state.running = false;
+  state.matchOver = true;
+  state.paused = true;
+  sfx('whistle');
+  const [a, b] = state.score;
+  const txt = a > b ? `${teamName(0)} gewinnt!` : b > a ? `${teamName(1)} gewinnt!` : 'Unentschieden';
+  showOverlay('ENDE', `${a} : ${b} – ${txt}`);
+}
+
+function showOverlay(title, text) {
+  openMenu(title, text);
+}
+
+function startMatch() {
+  state.matchId++;
+  state.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0;
+  state.half = 1; state.timeLeft = HALF_TIME; $('half').textContent = '1. HALBZEIT';
+  state.players = makePlayers();
+  state.control = 4;
+  state.popups = []; state.particles = [];
+  resetPositions(0);
+  state.running = true;
+  state.matchActive = true;
+  state.matchOver = false;
+  state.paused = false;
+  input.pressed.length = 0;
+  sfx('whistle');
+  hideMenu();
+}
+
+// Hauptschleife -------------------------------------------------------
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - state.lastTime) / 1000 || 0);
+  state.lastTime = ts;
+  if (state.running && !state.paused && ts >= state.pauseUntil) step(dt);
+  render(ts / 1000, dt);
+  requestAnimationFrame(frame);
+}
+
+function step(dt) {
+  const hp = humanPlayer();
+  // Eingabe für menschlichen Spieler
+  if (hp.slide <= 0) {
+    let dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    let dy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+    if (dx || dy) {
+      const l = Math.hypot(dx, dy);
+      hp.vx = (dx / l) * MOVE_SPEED; hp.vy = (dy / l) * MOVE_SPEED;
+      hp.face = Math.atan2(dy, dx);
+    } else { hp.vx = 0; hp.vy = 0; }
+  }
+  // Gedrückte Aktionen abarbeiten
+  while (input.pressed.length) {
+    const a = input.pressed.shift();
+    if (a === 'pass') doPass(false);
+    else if (a === 'cross') doPass(true);
+    else if (a === 'slide') doSlide();
+    else if (a === 'tackle') doTackle();
+    else if (a === 'switch') doSwitch();
+    else if (a === 'call') doCall();
+  }
+  // Schuss laden
+  if (input.shoot) {
+    state.charging = true;
+    state.charge = Math.min(1, state.charge + dt / 1.1);
+  } else if (state.charging) {
+    if (state.ball.owner === state.control) doShoot(state.charge);
+    state.charging = false; state.charge = 0;
+  }
+  // Spieler
+  state.players.forEach((p, i) => {
+    if (i !== state.control) aiPlayer(p, dt);
+    integratePlayer(p, dt);
+  });
+  // Ball
+  updateBall(dt);
+  // Schleppe und Effekte
+  state.trail.forEach((t) => t.t += dt);
+  state.trail = state.trail.filter((t) => t.t < 0.25);
+  tickClock(dt);
+}

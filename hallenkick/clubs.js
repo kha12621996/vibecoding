@@ -1,0 +1,148 @@
+// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von vier Mannschaften,
+// der Gegner (CPU) wird automatisch gesetzt. Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
+// Nutzt mk() aus teamnames.js.
+const CLUBS = [
+  { id: 'kickperts', name: 'Kicksperts', color: '#FF2D95', players: ['Peter B', 'Nikolaos', 'Kosta', 'Lukas', 'Ideal'] },
+  { id: 'fellbach', name: 'SG Fellbach', color: '#2BA8FF', players: ['Simon F', 'Niklas', 'Khalid', 'Kha', 'Torben'] },
+  { id: 'eintracht', name: 'Eintracht Gala', color: '#FF8A00', players: ['Joshua R', 'Thorsten', 'Sinan', 'Muhsin', 'Musti'] },
+  { id: 'strg', name: 'Strg + Entf + Alt', color: '#E10600', players: ['Michael M', 'Miguel', 'Niklas G', 'Maxi', 'Joshua L'] },
+];
+
+function clubById(id) {
+  return CLUBS.find((c) => c.id === id);
+}
+
+// Nächste Mannschaft in der Liste (zyklisch), als Gegner
+function nextClubId(id) {
+  const i = CLUBS.findIndex((c) => c.id === id);
+  return CLUBS[(i + 1) % CLUBS.length].id;
+}
+
+// Übernimmt Name, Spielernamen und Trikotfarbe einer Mannschaft für Team t im Entwurf N
+function applyClub(N, t, id) {
+  const c = clubById(id);
+  if (!c) return;
+  N.teams[t] = c.name;
+  N.players[t] = c.players.slice();
+  N.colors[t] = c.color;
+  N.club[t] = c.id;
+}
+
+// Du wählst eine Mannschaft. Ist sie beim Gegner, bekommt er deine bisherige (oder die nächste).
+function pickClub(id) {
+  const N = draft;
+  if (N.club[0] === id) return;
+  if (N.club[1] === id) applyClub(N, 1, N.club[0] || nextClubId(id));
+  applyClub(N, 0, id);
+  buildClubs();
+  liveSave();
+}
+
+function buildClubs() {
+  const g = $('clubGrid');
+  g.innerHTML = '';
+  const wrap = mk('div', 'cwrap');
+  const grid = mk('div', 'pgrid');
+  CLUBS.forEach((c) => {
+    const sel = draft.club[0] === c.id;
+    const b = mk('button', 'pick' + (sel ? ' on' : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    b.style.setProperty('--c', c.color);
+    const cur = mk('span', 'cur');
+    cur.textContent = sel ? '▶' : '';
+    const name = mk('span', 'pname');
+    name.textContent = sel ? draft.teams[0] : c.name;
+    b.append(cur, name);
+    b.addEventListener('click', () => pickClub(c.id));
+    grid.append(b);
+  });
+  wrap.append(grid);
+  g.append(wrap);
+}
+
+// Vier Mannschaften spaltenweise im Spielernamen-Fenster; Klick wählt deine Mannschaft,
+// vorher werden die eingetippten Spielernamen in den Entwurf übernommen
+function buildClubCols() {
+  const g = $('clubCols');
+  if (!g) return;
+  g.innerHTML = '';
+  CLUBS.forEach((c) => {
+    const sel = draft && draft.club[0] === c.id;
+    const b = mk('button', 'colpick' + (sel ? ' on' : ''));
+    b.type = 'button';
+    b.style.setProperty('--c', c.color);
+    const head = mk('span', 'colhead');
+    head.textContent = sel ? draft.teams[0] : c.name;
+    const list = mk('span', 'colplayers');
+    list.textContent = c.players.join(' · ');
+    b.append(head, list);
+    b.addEventListener('click', () => {
+      readNames();
+      pickClub(c.id);
+      buildTeamForm();
+    });
+    g.append(b);
+  });
+}
+
+// Setzt Standardmannschaften, falls im Entwurf noch keine gewählt ist (wird von openTeamNames aufgerufen)
+function prepareClubs() {
+  if (!draft.club[0]) applyClub(draft, 0, CLUBS[0].id);
+  if (!draft.club[1]) applyClub(draft, 1, nextClubId(draft.club[0]));
+  buildClubs();
+}
+
+// Partie: links deine Mannschaft, rechts der Gegner. Beide Seiten wählen aus denselben vier Mannschaften.
+function buildParty() {
+  [0, 1].forEach((side) => {
+    const g = $(side === 0 ? 'partyHome' : 'partyAway');
+    g.innerHTML = '';
+    CLUBS.forEach((c) => {
+      const sel = draft.club[side] === c.id;
+      const b = mk('button', 'pick' + (sel ? ' on' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      b.style.setProperty('--c', c.color);
+      const cur = mk('span', 'cur');
+      cur.textContent = sel ? '▶' : '';
+      const name = mk('span', 'pname');
+      name.textContent = sel ? draft.teams[side] : c.name;
+      b.append(cur, name);
+      b.addEventListener('click', () => pickParty(side, c.id));
+      g.append(b);
+    });
+  });
+}
+
+// Wählt eine Mannschaft für eine Seite. Steht sie schon auf der anderen Seite, tauschen die Seiten.
+// Die gewählte Karte setzt den Namen auf die Mannschaft; ein Name aus dem Textfeld wird dabei ersetzt.
+function pickParty(side, id) {
+  const N = draft;
+  if (N.club[side] === id) return;
+  const other = 1 - side;
+  if (N.club[other] === id) applyClub(N, other, N.club[side] || nextClubId(id));
+  applyClub(N, side, id);
+  buildParty();
+}
+
+function openParty() {
+  startDraft();
+  prepareClubs();
+  buildParty();
+  $('menu').classList.add('hidden');
+  $('parties').classList.remove('hidden');
+}
+
+// confirmed = true übernimmt die Partie, false verwirft die Auswahl
+function closeParty(confirmed) {
+  if (confirmed) commitDraft();
+  else discardDraft();
+  $('parties').classList.add('hidden');
+  if (state.paused) openPause();
+  else openMenu('HALLENKICK', `${teamName(0)} gegen ${teamName(1)}`);
+}
+
+$('partyBtn').addEventListener('click', openParty);
+$('partyBack').addEventListener('click', () => closeParty(false));
+$('partyOk').addEventListener('click', () => closeParty(true));
