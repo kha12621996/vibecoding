@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:640px){.cgrid,.tgrid{grid-template-columns:1fr}}
 .cwrap{display:flex;flex-direction:column;gap:14px;text-align:left}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;padding:8px 0}
-.pick{display:flex;align-items:center;gap:8px;background:none;border:0;color:#8A8A98;text-align:left;padding:10px 4px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:28px;text-transform:uppercase;cursor:pointer}
+.pick{display:flex;align-items:center;gap:8px;background:none;border:0;color:#8A8A98;text-align:left;padding:6px 4px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:24px;text-transform:uppercase;cursor:pointer}
 .pick .cur{width:24px;color:#FF8A00;font-size:22px}
 .pick .pname{border-left:6px solid var(--c);padding-left:10px}
 .pick.on,.pick:hover{color:#FFFFFF}
@@ -87,7 +87,7 @@ button{font:inherit;cursor:pointer}
 .badge{align-self:flex-start;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;background:#2A2A33;color:#F5F5F5}
 .hint{margin:0;font-size:13px;color:#B8B8C4}
 @media (max-width:640px){.cards,.nrow{grid-template-columns:1fr}}
-.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cols4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .colpick{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:#15151B;border:1px solid #2A2A33;border-left:6px solid var(--c);border-radius:10px;padding:10px;color:#8A8A98;text-align:left;cursor:pointer;font-family:'Barlow Condensed',sans-serif}
 .colpick.on,.colpick:hover{color:#FFFFFF;border-color:var(--c)}
 .colhead{font-style:italic;font-weight:800;font-size:20px;text-transform:uppercase}

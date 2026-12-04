@@ -1,12 +1,25 @@
-// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von vier Mannschaften,
+// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von sechs Mannschaften,
 // der Gegner (CPU) wird automatisch gesetzt. Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
 // Nutzt mk() aus teamnames.js.
 const CLUBS = [
   { id: 'kickperts', name: 'Kicksperts', color: '#FF2D95', players: ['Peter B', 'Nikolaos', 'Kosta', 'Lukas', 'Ideal'] },
-  { id: 'fellbach', name: 'SG Fellbach', color: '#2BA8FF', players: ['Simon F', 'Niklas', 'Khalid', 'Kha', 'Torben'] },
+  { id: 'fellbach', name: 'SG Fellbach', color: '#2BA8FF', players: ['Ilkan', 'Niklas', 'Khalid', 'Kha', 'Torben'] },
   { id: 'eintracht', name: 'Eintracht Gala', color: '#FF8A00', players: ['Joshua R', 'Thorsten', 'Sinan', 'Muhsin', 'Musti'] },
-  { id: 'strg', name: 'Strg + Entf + Alt', color: '#E10600', players: ['Michael M', 'Miguel', 'Niklas G', 'Maxi', 'Joshua L'] },
+  { id: 'strg', name: 'Strg + Entf + Alt', color: '#E10600', players: ['Michael M', 'Gabriel', 'Niklas G', 'Maxi', 'Joshua L'] },
+  { id: 'torfinder', name: 'Torfinder', color: '#8E5BFF', players: ['Simon N', 'Kai', 'Justin', 'Gabriel', 'Miguel'] },
+  { id: 'hopfenritter', name: 'Hopfenritter', color: '#00D1C1', players: ['Frank', 'Daniel', 'Mario', 'Urs', 'Martin'] },
 ];
+
+// Gespeicherte Auswahl auf geänderte Kader umstellen (nur unveränderte alte Namen)
+(function migrateRenames() {
+  const RENAMES = [['fellbach', 0, 'Simon F', 'Ilkan'], ['strg', 1, 'Miguel', 'Gabriel']];
+  let changed = false;
+  [0, 1].forEach((t) => RENAMES.forEach(([club, i, from, to]) => {
+    const list = state.names.players[t];
+    if (state.names.club[t] === club && list && list[i] === from) { list[i] = to; changed = true; }
+  }));
+  if (changed) saveNames();
+})();
 
 function clubById(id) {
   return CLUBS.find((c) => c.id === id);
@@ -61,7 +74,7 @@ function buildClubs() {
   g.append(wrap);
 }
 
-// Vier Mannschaften spaltenweise im Spielernamen-Fenster; Klick wählt deine Mannschaft,
+// Alle Mannschaften spaltenweise im Spielernamen-Fenster; Klick wählt deine Mannschaft,
 // vorher werden die eingetippten Spielernamen in den Entwurf übernommen
 function buildClubCols() {
   const g = $('clubCols');
@@ -93,7 +106,7 @@ function prepareClubs() {
   buildClubs();
 }
 
-// Partie: links deine Mannschaft, rechts der Gegner. Beide Seiten wählen aus denselben vier Mannschaften.
+// Partie: links deine Mannschaft, rechts der Gegner. Beide Seiten wählen aus denselben Mannschaften.
 function buildParty() {
   [0, 1].forEach((side) => {
     const g = $(side === 0 ? 'partyHome' : 'partyAway');
