@@ -18,10 +18,8 @@ function scoreGoal(team) {
 // Werte der eigenen Mannschaft ohne eigene Stufe (wie bisher)
 const LEGACY = { speed: 1, think: [0.7, 1.3], shoot: 0.6, aim: 60, err: 0, gk: 230 };
 
-// Spielerprofil: eigene Stufe für jeden Spieler (beide Teams), sonst Stufe der CPU bzw. Grundwerte
+// Spielerprofil: CPU-Mannschaft nach Schwierigkeit im Hauptmenü, eigene Mannschaft mit Grundwerten
 function profile(p) {
-  const own = ((state.names.pdiff || [])[p.team] || [])[p.idx];
-  if (own) return DIFFS[own];
   return p.team === 1 ? DIFFS[DIFF] : LEGACY;
 }
 function spd(p) { return profile(p).speed; }

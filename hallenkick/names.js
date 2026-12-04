@@ -3,18 +3,14 @@ const DEFAULT_TEAMS = ['Heim', 'Auswärts'];
 const DEFAULT_PLAYERS = ['Torwart', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5'];
 
 function loadNames() {
-  const none = () => ['', '', '', '', ''];
   const fallback = {
-    teams: DEFAULT_TEAMS.slice(), players: [DEFAULT_PLAYERS.slice(), DEFAULT_PLAYERS.slice()], pdiff: [none(), none()],
+    teams: DEFAULT_TEAMS.slice(), players: [DEFAULT_PLAYERS.slice(), DEFAULT_PLAYERS.slice()],
     club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
   };
   try {
     const s = JSON.parse(localStorage.getItem('hallenkick-names'));
     if (s && Array.isArray(s.teams) && Array.isArray(s.players)) {
-      // Älteres Format: flaches Array nur für die CPU-Mannschaft
-      if (!Array.isArray(s.pdiff) || !Array.isArray(s.pdiff[0])) {
-        s.pdiff = [none(), Array.isArray(s.pdiff) ? s.pdiff : none()];
-      }
+      delete s.pdiff; // frühere Spielerstufen werden nicht mehr verwendet
       s.club = Array.isArray(s.club) ? s.club : ['', ''];
       s.colors = Array.isArray(s.colors) ? s.colors : ['#FF2D95', '#2BA8FF'];
       return s;
@@ -83,26 +79,6 @@ function nameField(label, id, value) {
   return wrap;
 }
 
-// Schwierigkeit eines einzelnen Spielers; leer = wie die Einstellung im Hauptmenü
-function diffSelect(t, i, value) {
-  const wrap = document.createElement('label');
-  wrap.className = 'tfield';
-  const span = document.createElement('span');
-  span.textContent = 'Stufe';
-  const sel = document.createElement('select');
-  sel.className = 'pdsel';
-  sel.id = `in-pdiff-${t}-${i}`;
-  [['', 'Neuinteressierte'], ['leicht', 'Spaßkicker'], ['mittel', 'Hobbykicker'], ['schwer', 'Vereinskicker']].forEach(([v, text]) => {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = text;
-    sel.append(o);
-  });
-  sel.value = value || '';
-  wrap.append(span, sel);
-  return wrap;
-}
-
 function buildTeamForm() {
   buildClubCols();
   const g = $('tgrid');
@@ -118,7 +94,6 @@ function buildTeamForm() {
       const row = document.createElement('div');
       row.className = 'prow';
       row.append(nameField(i === 0 ? 'Torwart' : 'Feldspieler ' + (i + 1), `in-player-${t}-${i}`, draft.players[t][i]));
-      row.append(diffSelect(t, i, draft.pdiff[t][i]));
       col.append(row);
     }
     g.append(col);
@@ -134,10 +109,6 @@ function readNames() {
       draft.players[t][i] = $(`in-player-${t}-${i}`).value.trim() || DEFAULT_PLAYERS[i];
     }
   });
-  draft.pdiff = [0, 1].map((t) => [0, 1, 2, 3, 4].map((i) => {
-    const el = $(`in-pdiff-${t}-${i}`);
-    return el ? el.value : '';
-  }));
 }
 
 function openTeams() {
@@ -164,5 +135,4 @@ $('teamsBtn').addEventListener('click', openTeams);
 $('teamsBack').addEventListener('click', () => closeTeams(false));
 $('teamsOk').addEventListener('click', () => closeTeams(true));
 $('tgrid').addEventListener('input', readNames);
-$('tgrid').addEventListener('change', readNames);
 applyScoreboardNames();

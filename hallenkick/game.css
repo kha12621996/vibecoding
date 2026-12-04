@@ -102,7 +102,6 @@ button{font:inherit;cursor:pointer}
 .tbtns button:last-child{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0}
 .prow{display:flex;gap:6px;align-items:flex-end}
 .prow .tfield{flex:1;min-width:0}
-.pdsel{background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:8px;padding:6px;font:inherit;font-size:13px;cursor:pointer}
 .tname{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menubtn{position:absolute;top:10px;right:10px;z-index:2;background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:10px;padding:6px 12px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:16px;text-transform:uppercase;cursor:pointer}
 .overlay.ready{cursor:pointer}
