@@ -14,14 +14,14 @@ function fitCanvas() {
 }
 
 function drawHall() {
-  // Hallenboden
-  ctx.fillStyle = '#15151B';
+  // Rasen
+  ctx.fillStyle = '#2E7D32';
   ctx.fillRect(0, 0, W, H);
-  // Parkettstreifen
-  ctx.fillStyle = 'rgba(255,255,255,0.025)';
+  // Mähstreifen
+  ctx.fillStyle = '#388E3C';
   for (let x = FL; x < FR; x += 60) ctx.fillRect(x, FT, 30, FB - FT);
   // Bahnlinien
-  ctx.strokeStyle = 'rgba(245,245,245,0.85)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
   ctx.lineWidth = 3;
   ctx.strokeRect(FL, FT, FR - FL, FB - FT);
   ctx.beginPath(); ctx.moveTo(W / 2, FT); ctx.lineTo(W / 2, FB); ctx.stroke();
