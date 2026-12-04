@@ -1,4 +1,4 @@
-// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von sechs Mannschaften,
+// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von sieben Mannschaften,
 // der Gegner (CPU) wird automatisch gesetzt. Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
 // Nutzt mk() aus teamnames.js.
 const CLUBS = [
@@ -7,12 +7,14 @@ const CLUBS = [
   { id: 'eintracht', name: 'Eintracht Gala', color: '#FF8A00', players: ['Joshua R', 'Thorsten', 'Sinan', 'Muhsin', 'Musti'] },
   { id: 'strg', name: 'Strg + Entf + Alt', color: '#E10600', players: ['Michael M', 'Gabriel', 'Niklas G', 'Maxi', 'Joshua L'] },
   { id: 'torfinder', name: 'Torfinder', color: '#8E5BFF', players: ['Simon N', 'Kai', 'Justin', 'Gabriel', 'Miguel'] },
-  { id: 'hopfenritter', name: 'Hopfenritter', color: '#00D1C1', players: ['Frank', 'Daniel', 'Mario', 'Urs', 'Martin'] },
+  { id: 'hopfenritter', name: 'Hopfenritter', color: '#00D1C1', players: ['Frank', 'Daniel', 'Mario', 'Dirk', 'Raphael R'] },
+  { id: 'alteeliten', name: 'Die Alten Eliten', color: '#A9B4C2', players: ['Markus', 'Martin', 'Urs', 'Nick', 'Raphael H'] },
 ];
 
 // Gespeicherte Auswahl auf geänderte Kader umstellen (nur unveränderte alte Namen)
 (function migrateRenames() {
-  const RENAMES = [['fellbach', 0, 'Simon F', 'Ilkan'], ['strg', 1, 'Miguel', 'Gabriel']];
+  const RENAMES = [['fellbach', 0, 'Simon F', 'Ilkan'], ['strg', 1, 'Miguel', 'Gabriel'],
+    ['hopfenritter', 3, 'Urs', 'Dirk'], ['hopfenritter', 4, 'Martin', 'Raphael R']];
   let changed = false;
   [0, 1].forEach((t) => RENAMES.forEach(([club, i, from, to]) => {
     const list = state.names.players[t];

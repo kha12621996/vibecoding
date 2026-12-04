@@ -1,4 +1,4 @@
-// Hallenkick – Mannschaft wählen: sechs Karten, Auswahl wird sofort gespeichert.
+// Hallenkick – Mannschaft wählen: sieben Karten, Auswahl wird sofort gespeichert.
 function mk(tag, cls) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
