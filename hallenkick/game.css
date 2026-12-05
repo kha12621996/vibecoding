@@ -23,7 +23,7 @@ body{margin:0;background:#0B0B0E;color:#F5F5F5;font-family:Inter,sans-serif;min-
 .overlay h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:72px;line-height:.9;text-transform:uppercase;color:#FFFFFF}
 .overlay p{margin:0;font-size:18px;color:#B8B8C4;max-width:560px}
 button{font:inherit;cursor:pointer}
-#startBtn{margin-top:8px;background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0;border-radius:12px;padding:14px 38px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:28px;text-transform:uppercase}
+#startBtn{margin-top:4px;background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0;border-radius:12px;padding:14px 38px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:28px;text-transform:uppercase}
 .pad{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
 .dpad [data-k=up]{grid-column:2;grid-row:1}
@@ -37,8 +37,8 @@ button{font:inherit;cursor:pointer}
 .help{margin:0;font-size:14px;color:#B8B8C4;text-align:center}
 @media (min-width:760px){.pad{display:none}}
 .hidden{display:none !important}
-.menu{display:flex;flex-direction:column;gap:10px;min-width:300px;margin-top:6px}
-.menu button{background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:12px;padding:12px 20px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:22px;text-transform:uppercase}
+.menu{display:flex;flex-direction:column;gap:8px;min-width:300px;margin-top:4px}
+.menu button{background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:12px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:21px;text-transform:uppercase}
 .menu button:disabled{opacity:.4;cursor:not-allowed}
 .menu #startBtn{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0}
 .menu button:not(:disabled):hover{border-color:#FF8A00}

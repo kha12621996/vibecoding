@@ -73,6 +73,7 @@ function openMenu(title, text) {
   $('teamNamesBtn').disabled = state.matchActive && !state.matchOver;
   $('partyBtn').disabled = state.matchActive && !state.matchOver;
   $('startBtn').textContent = state.matchActive && !state.matchOver ? 'Neues Spiel' : 'Anpfiff';
+  $('quitBtn').classList.toggle('hidden', !state.matchActive || state.matchOver);
 }
 
 function hideMenu() {
@@ -90,6 +91,25 @@ function resumeGame() {
   state.paused = false;
   input.pressed.length = 0;
   hideMenu();
+}
+
+// Spiel beenden: laufende Partie ohne Wertung abbrechen, zurück ins Hauptmenü
+function quitMatch() {
+  if (!state.matchActive || state.matchOver) return;
+  state.matchId++;            // ausstehende Tor-/Halbzeit-Timer ignorieren
+  state.matchActive = false;
+  state.matchOver = false;
+  state.running = false;
+  state.paused = false;
+  state.charging = false; state.charge = 0;
+  input.pressed.length = 0;
+  state.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0;
+  state.half = 1; state.timeLeft = HALF_TIME; $('half').textContent = '1. HALBZEIT';
+  state.popups = []; state.particles = [];
+  state.players = makePlayers();
+  state.control = 4;
+  resetPositions(0);
+  openMenu('HALLENKICK', 'Hauptmenü');
 }
 
 function togglePause() {

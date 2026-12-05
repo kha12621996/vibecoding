@@ -51,6 +51,7 @@ document.querySelectorAll('#pad button').forEach((btn) => {
 
 $('startBtn').addEventListener('click', () => startMatch());
 $('resumeBtn').addEventListener('click', () => resumeGame());
+$('quitBtn').addEventListener('click', () => quitMatch());
 $('menuBtn').addEventListener('click', () => menuButtonClicked());
 $('overlay').addEventListener('click', (e) => {
   if (!state.ready && !e.target.closest('#menu')) readyClicked();
