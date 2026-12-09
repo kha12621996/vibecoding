@@ -189,6 +189,12 @@ function endGame() {
   state.paused = true;
   sfx('whistle');
   const [a, b] = state.score;
+  if (state.league) {
+    const ctx = state.league;
+    state.league = null;
+    openLeague(leagueRecord(ctx, a, b));
+    return;
+  }
   const txt = a > b ? `${teamName(0)} gewinnt!` : b > a ? `${teamName(1)} gewinnt!` : 'Unentschieden';
   showOverlay('ENDE', `${a} : ${b} – ${txt}`);
 }
@@ -197,7 +203,11 @@ function showOverlay(title, text) {
   openMenu(title, text);
 }
 
-function startMatch() {
+// league: Liga-Partie { round, idx } oder nichts für ein freies Spiel
+function startMatch(league = null) {
+  state.league = league;
+  if (!league) state.matchNames = null;
+  applyScoreboardNames();
   state.matchId++;
   state.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0;
   state.half = 1; state.timeLeft = HALF_TIME; $('half').textContent = '1. HALBZEIT';

@@ -65,6 +65,7 @@ function openMenu(title, text) {
   $('teams').classList.add('hidden');
   $('tnames').classList.add('hidden');
   $('parties').classList.add('hidden');
+  $('league').classList.add('hidden');
   $('overlay').classList.remove('ready');
   $('overlay').classList.remove('hidden');
   $('resumeBtn').disabled = !state.matchActive || state.matchOver;
@@ -72,6 +73,7 @@ function openMenu(title, text) {
   $('difficulty').disabled = state.matchActive && !state.matchOver;
   $('teamNamesBtn').disabled = state.matchActive && !state.matchOver;
   $('partyBtn').disabled = state.matchActive && !state.matchOver;
+  $('leagueBtn').disabled = state.matchActive && !state.matchOver;
   $('startBtn').textContent = state.matchActive && !state.matchOver ? 'Neues Spiel' : 'Anpfiff';
   $('quitBtn').classList.toggle('hidden', !state.matchActive || state.matchOver);
 }
@@ -97,6 +99,9 @@ function resumeGame() {
 function quitMatch() {
   if (!state.matchActive || state.matchOver) return;
   state.matchId++;            // ausstehende Tor-/Halbzeit-Timer ignorieren
+  state.league = null;        // abgebrochenes Ligaspiel wird nicht gewertet
+  state.matchNames = null;
+  applyScoreboardNames();
   state.matchActive = false;
   state.matchOver = false;
   state.running = false;

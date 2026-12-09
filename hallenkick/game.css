@@ -111,3 +111,24 @@ button{font:inherit;cursor:pointer}
 
 .clickhint{margin:0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:28px;text-transform:uppercase;color:#FF8A00;animation:clickblink 1.2s ease-in-out infinite}
 @keyframes clickblink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* Ligamodus */
+.lwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;text-align:left}
+.ltable{width:100%;border-collapse:collapse;font-size:14px;color:#B8B8C4}
+.ltable th,.ltable td{padding:5px 6px;border-bottom:1px solid #2A2A33;text-align:right;white-space:nowrap}
+.ltable th{color:#8A8A98;font-weight:600;font-size:12px}
+.ltable th.tn,.ltable td.tn{text-align:left}
+.ltable td.tn{max-width:170px;overflow:hidden;text-overflow:ellipsis;border-left:4px solid var(--c);padding-left:8px;color:#F5F5F5}
+.ltable td.pk{color:#FF8A00;font-weight:600}
+.ltable tr.me td{background:#1F1A1C;color:#FFFFFF;font-weight:600}
+.fxlist{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:5px 8px;border-radius:8px;font-size:14px;color:#B8B8C4}
+.fx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx span:last-child{text-align:right}
+.fx .res{color:#FFFFFF;font-weight:600;min-width:44px;text-align:center}
+.fx.me{background:#1F1A1C;color:#FFFFFF;box-shadow:0 0 0 1px #FF8A00 inset}
+#league{width:min(880px,94vw)}
+.overlay .lnote{margin:0 0 14px;font-size:14px;color:#B8B8C4;max-width:none}
+.lwrap .sidehead{font-size:20px}
+.tbtns button:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:640px){.lwrap{grid-template-columns:1fr}.ltable .opt{display:none}}

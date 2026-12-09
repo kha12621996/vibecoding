@@ -54,12 +54,17 @@
           <button id="teamsOk" type="button">Bestätigen</button>
         </div>
       </div>
+      <div class="teams hidden" id="league">
+        <div id="leagueBody"></div>
+        <div class="tbtns" id="leagueBtns"></div>
+      </div>
       <div class="menu hidden" id="menu">
         <button id="resumeBtn" type="button" disabled>Spiel fortsetzen</button>
         <button id="startBtn" type="button">Anpfiff</button>
         <button id="quitBtn" type="button" class="hidden">Spiel beenden</button>
         <button id="teamNamesBtn" type="button">Mannschaft wählen</button>
         <button id="partyBtn" type="button">Partie wählen</button>
+        <button id="leagueBtn" type="button">Ligamodus</button>
         <button id="teamsBtn" type="button">Spielernamen ändern</button>
         <label class="vol">Lautstärke
           <input type="range" id="vol" min="0" max="100" value="70">
@@ -115,6 +120,7 @@
 <script src="clubs.js"></script>
 <script src="teamnames.js"></script>
 <script src="menu.js"></script>
+<script src="league.js"></script>
 <script src="input.js"></script>
 </body>
 </html>

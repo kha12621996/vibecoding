@@ -44,16 +44,21 @@ function discardDraft() {
   draft = null;
 }
 
+// Namen der laufenden Partie: im Ligamodus die Liga-Paarung, sonst die freie Auswahl
+function curNames() {
+  return state.matchNames || state.names;
+}
+
 function teamName(t) {
-  return state.names.teams[t] || DEFAULT_TEAMS[t];
+  return curNames().teams[t] || DEFAULT_TEAMS[t];
 }
 
 function teamColor(t) {
-  return state.names.colors[t] || (t === 0 ? '#FF2D95' : '#2BA8FF');
+  return curNames().colors[t] || (t === 0 ? '#FF2D95' : '#2BA8FF');
 }
 
 function playerName(p) {
-  const list = state.names.players[p.team] || [];
+  const list = curNames().players[p.team] || [];
   return (list[p.idx] || DEFAULT_PLAYERS[p.idx] || 'Spieler').slice(0, 12);
 }
 
