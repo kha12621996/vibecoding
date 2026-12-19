@@ -44,12 +44,31 @@ function tone(freq, dur, type = 'square', vol = 0.3, slide = 0) {
   o.stop(t0 + dur + 0.02);
 }
 
+// Jubel der Zuschauer: anschwellendes, gefiltertes Rauschen
+function crowdRoar(dur = 2.2, vol = 0.3) {
+  if (!audio.ctx || audio.volume <= 0) return;
+  const A = audio.ctx, len = Math.floor(A.sampleRate * dur);
+  const buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = A.createBufferSource();
+  src.buffer = buf;
+  const bp = A.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 0.5;
+  const g = A.createGain(), t0 = A.currentTime;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.3);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp); bp.connect(g); g.connect(audio.master);
+  src.start(t0); src.stop(t0 + dur);
+}
+
 function sfx(name) {
   if (!audio.ctx) return;
   switch (name) {
     case 'kick': tone(180, 0.08, 'square', 0.2, -80); break;
     case 'whistle': tone(2200, 0.35, 'sine', 0.25); break;
     case 'goal':
+      crowdRoar();
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.25), i * 120));
       break;
     case 'tackle': tone(120, 0.15, 'sawtooth', 0.25, -60); break;

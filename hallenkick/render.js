@@ -5,12 +5,86 @@ const ctx = canvas.getContext('2d');
 const SKINS = ['#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#FFDBAC'];
 const HAIRS = ['#15151B', '#4A2F1B', '#8A5A2B', '#D9B26A'];
 
+// Tribünen rund um die Halle: die Spielwelt (0..W, 0..H) bleibt gleich, die Zeichenfläche ist größer
+const VIEW = { l: 30, r: 30, t: 72, b: 44 };
+const VW = W + VIEW.l + VIEW.r, VH = H + VIEW.t + VIEW.b;   // 1020 × 656
+
 function fitCanvas() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const rect = canvas.getBoundingClientRect();
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
-  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  const sx = canvas.width / VW, sy = canvas.height / VH;
+  ctx.setTransform(sx, 0, 0, sy, VIEW.l * sx, VIEW.t * sy);
+}
+
+// --- Zuschauer ---------------------------------------------------------------
+// side 0/1 = Fans von Team 0/1 (tragen dessen Farbe), 2 = neutral
+const FAN_SHIRTS = ['#F5F5F5', '#6E6E7A', '#3A3A46', '#C9C9D1', '#8A5A2B', '#2E4A7A'];
+const FANS = [];
+(function makeFans() {
+  let seed = 20261219;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (x, y, homeSide) => {
+    const r = rnd();
+    FANS.push({
+      x: x + rnd() * 2, y, ph: rnd() * Math.PI * 2,
+      side: r < 0.42 ? homeSide : r < 0.74 ? 1 - homeSide : 2,
+      skin: SKINS[Math.floor(rnd() * SKINS.length)],
+      shirt: FAN_SHIRTS[Math.floor(rnd() * FAN_SHIRTS.length)],
+      flag: rnd() < 0.035,
+    });
+  };
+  // Haupttribüne oben (6 Reihen), Gegentribüne unten (3 Reihen), Ränge hinter den Toren
+  for (let y = -VIEW.t + 11; y <= -7; y += 11)
+    for (let x = -VIEW.l + 5; x < W + VIEW.r - 5; x += 9 + rnd() * 2) if (rnd() > 0.07) add(x, y, x < W / 2 ? 0 : 1);
+  for (let y = H + 12; y <= H + VIEW.b - 4; y += 11)
+    for (let x = -VIEW.l + 5; x < W + VIEW.r - 5; x += 9 + rnd() * 2) if (rnd() > 0.1) add(x, y, x < W / 2 ? 0 : 1);
+  [[-VIEW.l + 6, -6, 0], [W + 6, W + VIEW.r - 6, 1]].forEach(([x0, x1, s]) => {
+    for (let x = x0; x <= x1; x += 9)
+      for (let y = 6; y < H - 2; y += 11 + rnd() * 2) if (rnd() > 0.12) add(x, y, s);
+  });
+})();
+
+function drawStands(t) {
+  // Tribünenstufen
+  ctx.fillStyle = '#121218';
+  ctx.fillRect(-VIEW.l, -VIEW.t, VW, VH);
+  ctx.fillStyle = '#1A1A22';
+  for (let y = -VIEW.t + 14; y < 0; y += 11) ctx.fillRect(-VIEW.l, y, VW, 2);
+  for (let y = H + 15; y < H + VIEW.b; y += 11) ctx.fillRect(-VIEW.l, y, VW, 2);
+  // Flutlicht-Schein an den Ecken
+  [[-VIEW.l, -VIEW.t], [W + VIEW.r, -VIEW.t]].forEach(([x, y]) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 260);
+    g.addColorStop(0, 'rgba(255,248,220,0.16)');
+    g.addColorStop(1, 'rgba(255,248,220,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - 260, y - 10, 520, 300);
+  });
+
+  const cheer = state.cheer > 0;
+  const shirt = [readableColor(teamColor(0)), readableColor(teamColor(1))];
+  for (const f of FANS) {
+    const hype = cheer && (f.side === state.cheerTeam || (f.side === 2 && f.ph < 1.2));
+    const dy = hype ? -Math.abs(Math.sin(t * 11 + f.ph)) * 4 : Math.sin(t * 1.6 + f.ph) * 0.5;
+    const y = f.y + dy;
+    const col = f.side < 2 ? shirt[f.side] : f.shirt;
+    if (f.flag && f.side < 2) {
+      // Fahne an der Stange, weht leicht
+      ctx.fillStyle = '#B8B8C4';
+      ctx.fillRect(f.x + 2, y - 15, 1, 12);
+      ctx.fillStyle = col;
+      ctx.fillRect(f.x + 3, y - 15 + Math.sin(t * 4 + f.ph), 9, 6);
+    }
+    ctx.fillStyle = col;
+    ctx.fillRect(f.x - 3, y - 2, 6, 6);           // Oberkörper
+    if (hype) {                                    // Arme hoch
+      ctx.fillRect(f.x - 4.5, y - 8, 1.5, 6);
+      ctx.fillRect(f.x + 3, y - 8, 1.5, 6);
+    }
+    ctx.fillStyle = f.skin;
+    ctx.fillRect(f.x - 2, y - 6, 4, 4);           // Kopf
+  }
 }
 
 function drawHall() {
@@ -220,7 +294,7 @@ function drawPopups(dt) {
   state.popups.forEach((p, i) => {
     const a = Math.min(1, (1.4 - p.t) * 2.5);
     const size = p.big ? 64 : 34;
-    const y = 120 + i * 0 - Math.min(p.t, 0.4) * 40;
+    const y = 120 + i * 54 - Math.min(p.t, 0.4) * 40; // mehrere Meldungen untereinander
     ctx.globalAlpha = a;
     ctx.font = `italic 800 ${size}px Barlow Condensed, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -238,7 +312,9 @@ function render(t, dt) {
     state.shake -= dt;
     ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
   }
-  ctx.clearRect(-20, -20, W + 40, H + 40);
+  ctx.clearRect(-VIEW.l - 20, -VIEW.t - 20, VW + 40, VH + 40);
+  if (state.cheer > 0) state.cheer -= dt;
+  drawStands(t);
   drawHall();
   drawTrail();
   // Tiefensortierung: Figuren weiter unten im Bild werden später gezeichnet

@@ -10,6 +10,7 @@ function scoreGoal(team) {
   sfx('goal');
   burst(state.ball.x, state.ball.y, teamColor(team), 40);
   state.shake = 0.35;
+  state.cheer = 2.6; state.cheerTeam = team; // Fans dieses Teams springen auf
   state.running = false;
   const id = state.matchId;
   setTimeout(() => {

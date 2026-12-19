@@ -27,6 +27,7 @@ const state = {
   popups: [], particles: [], trail: [],
   lastTime: 0, pauseUntil: 0, kickoffTeam: 0, matchId: 0,
   shake: 0,
+  cheer: 0, cheerTeam: 0,  // Jubel der Zuschauer nach einem Tor
   touches: [],        // letzte Ballberührungen (Spieler-Index), für Torschütze/Vorlage
   goals: [],          // Tore der laufenden Partie
 };

@@ -14,7 +14,7 @@ body{margin:0;background:#0B0B0E;color:#F5F5F5;font-family:Inter,sans-serif;min-
 .half{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:16px;color:#FF8A00;text-transform:uppercase}
 .time{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:40px;line-height:1}
 .stage{position:relative;border:1px solid #2A2A33;border-radius:16px;overflow:hidden;background:#0B0B0E}
-#pitch{display:block;width:100%;height:auto;aspect-ratio:960/540;touch-action:none}
+#pitch{display:block;width:100%;height:auto;aspect-ratio:1020/656;touch-action:none}
 .power{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(320px,60%);height:12px;background:#15151B;border:1px solid #2A2A33;border-radius:6px;overflow:hidden;opacity:0;transition:opacity .15s}
 .power.on{opacity:1}
 .power .fill{height:100%;width:0;background:linear-gradient(90deg,#FF2D95,#FF8A00)}
