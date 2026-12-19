@@ -62,6 +62,47 @@ function crowdRoar(dur = 2.2, vol = 0.3) {
   src.start(t0); src.stop(t0 + dur);
 }
 
+// Stadion-Raunen: Rauschen in Schleife, sanft gefiltert, mit langsamen Wellen.
+// Läuft nur während eines laufenden Spiels und wird lauter, wenn der Ball nahe an einem Tor ist.
+const ambience = { src: null, level: null, target: -1 };
+
+function startAmbience() {
+  const A = audio.ctx, len = A.sampleRate * 4;
+  const buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + 0.05 * (Math.random() * 2 - 1)) / 1.05; d[i] = last * 6; } // weicheres, „braunes“ Rauschen
+  const src = A.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  const bp = A.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.35;
+  const wave = A.createGain();            // langsames An- und Abschwellen
+  wave.gain.value = 1;
+  const lfo = A.createOscillator(), depth = A.createGain();
+  lfo.frequency.value = 0.21; depth.gain.value = 0.3;
+  lfo.connect(depth); depth.connect(wave.gain);
+  const level = A.createGain();           // Gesamtpegel (0 = stumm)
+  level.gain.value = 0;
+  src.connect(bp); bp.connect(wave); wave.connect(level); level.connect(audio.master);
+  src.start(); lfo.start();
+  ambience.src = src; ambience.level = level;
+}
+
+function updateAmbience() {
+  if (!audio.ctx) return;
+  const live = state.matchActive && !state.matchOver && !state.paused;
+  if (live && !ambience.src) startAmbience();
+  if (!ambience.level) return;
+  let target = 0;
+  if (live && state.ball) {
+    const dGoal = Math.min(Math.abs(state.ball.x - FL), Math.abs(state.ball.x - FR));
+    target = 0.05 + (dGoal < 220 ? (1 - dGoal / 220) * 0.07 : 0);
+  }
+  if (Math.abs(target - ambience.target) > 0.004) {
+    ambience.target = target;
+    ambience.level.gain.setTargetAtTime(target, audio.ctx.currentTime, live ? 0.6 : 0.25);
+  }
+}
+
 function sfx(name) {
   if (!audio.ctx) return;
   switch (name) {

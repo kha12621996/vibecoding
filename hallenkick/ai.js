@@ -273,6 +273,7 @@ function frame(ts) {
   state.lastTime = ts;
   if (state.running && !state.paused && ts >= state.pauseUntil) step(dt);
   render(ts / 1000, dt);
+  updateAmbience();
   requestAnimationFrame(frame);
 }
 
