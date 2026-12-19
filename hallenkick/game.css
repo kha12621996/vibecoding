@@ -126,7 +126,14 @@ button{font:inherit;cursor:pointer}
 .fx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fx span:last-child{text-align:right}
 .fx .res{color:#FFFFFF;font-weight:600;min-width:44px;text-align:center}
-.fx.me{background:#1F1A1C;color:#FFFFFF;box-shadow:0 0 0 1px #FF8A00 inset}
+.fxi{border-radius:8px}
+.fxi.me{background:#1F1A1C;box-shadow:0 0 0 1px #FF8A00 inset}
+.fxi.me .fx{color:#FFFFFF}
+.fxev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0 8px 5px;font-size:12px;line-height:1.35;color:#8A8A98}
+.fxev span:last-child{text-align:right}
+.fxev.pen{display:block;text-align:center}
+.vtabs{max-width:420px;margin:0 auto 12px}
+.ltable td.tn.plain{border-left:0;padding-left:6px;color:#B8B8C4}
 #league{width:min(880px,94vw)}
 .overlay .lnote{margin:0 0 14px;font-size:14px;color:#B8B8C4;max-width:none}
 .lwrap .sidehead{font-size:20px}
@@ -181,3 +188,5 @@ button{font:inherit;cursor:pointer}
 .lwrap.many .cupgroups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}
 .lwrap.many .cupdays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media (max-width:640px){.lwrap.many .cupgroups,.lwrap.many .cupdays{grid-template-columns:1fr}}
+/* Buttonleiste bleibt beim Scrollen sichtbar */
+#league .tbtns,#cup .tbtns,#editor .tbtns{position:sticky;bottom:-24px;z-index:1;background:#0B0B0E;padding:10px 0 14px;margin-top:6px}

@@ -136,7 +136,7 @@ function myCupGame() {
 
 function finishGroupDay() {
   cup.groups.forEach((g) => (g.rounds[cup.groupDay] || []).forEach((x) => {
-    if (x.gh === null) { x.gh = poisson(1.6); x.ga = poisson(1.35); }
+    if (x.gh === null) { x.gh = poisson(1.6); x.ga = poisson(1.35); x.ev = simEvents(x); }
   }));
   cupLast = { type: 'group', day: cup.groupDay };
   cup.groupDay++;
@@ -146,7 +146,7 @@ function finishGroupDay() {
 
 function finishKoRound() {
   const r = cup.ko.length - 1, games = cup.ko[r];
-  games.forEach((g) => { if (g.w === null) { g.gh = poisson(1.5); g.ga = poisson(1.5); decide(g); } });
+  games.forEach((g) => { if (g.w === null) { g.gh = poisson(1.5); g.ga = poisson(1.5); g.ev = simEvents(g); decide(g); } });
   cupLast = { type: 'ko', r };
   const winners = games.map((g) => g.w);
   if (winners.length === 1) { cup.champion = winners[0]; cup.phase = 'done'; }
@@ -165,12 +165,13 @@ function simulateRest() {
 }
 
 // Ergebnis deines Turnierspiels eintragen (my = deine Tore). Gibt den Text fürs Menü zurück.
-function cupRecord(ctx, my, opp) {
+function cupRecord(ctx, my, opp, ev = []) {
   if (!cup) return `${my} : ${opp}`;
   const g = ctx.phase === 'groups' ? cup.groups[ctx.g].rounds[ctx.r][ctx.i] : cup.ko[ctx.r] && cup.ko[ctx.r][ctx.i];
   if (!g || g.gh !== null) return `${my} : ${opp}`;
   const home = g.h === cup.club;
   g.gh = home ? my : opp; g.ga = home ? opp : my;
+  g.ev = ev;
   const oppName = clubById(home ? g.a : g.h).name;
   let text = `${my > opp ? 'Sieg' : my < opp ? 'Niederlage' : 'Unentschieden'} ${my} : ${opp} gegen ${oppName}`;
 
@@ -300,11 +301,15 @@ function buildCupGroups(body) {
 }
 
 function fixtureRowFor(g, withResult, club) {
-  const mine = g.h === club || g.a === club;
-  const row = el('div', 'fx' + (mine ? ' me' : ''));
-  const res = withResult && g.gh !== null ? `${g.gh} : ${g.ga}` : '–';
-  row.append(el('span', '', clubById(g.h).name), el('span', 'res', res), el('span', '', clubById(g.a).name));
-  return row;
+  return fixtureItem(g, withResult, club);
+}
+
+let cupTab = 'overview';   // Ansicht im Turnier: Übersicht oder Torschützen
+
+// Alle Spiele des Turniers (Gruppen und K.-o.), Freilose ausgenommen
+function cupGames() {
+  const groupGames = cup.groups.flatMap((g) => g.rounds.flat());
+  return groupGames.concat(cup.ko.flat().filter((g) => g.a !== null));
 }
 
 function bracketTeam(id, score, game) {
@@ -347,6 +352,24 @@ function buildBracket(body) {
   body.append(br);
 }
 
+// Torschützenliste und die Spiele der zuletzt beendeten Runde mit allen Torschützen
+function buildCupScorers(body) {
+  const wrap = el('div', 'lwrap');
+  wrap.append(scorerTable(cupGames(), cup.club));
+  const right = el('div');
+  if (cupLast) {
+    const games = cupLast.type === 'group'
+      ? cup.groups.flatMap((g) => g.rounds[cupLast.day] || [])
+      : cup.ko[cupLast.r].filter((g) => g.a !== null);
+    right.append(el('h3', 'sidehead', cupLast.type === 'group' ? `Ergebnisse Spieltag ${cupLast.day + 1}` : `Ergebnisse ${roundName(cup.ko[cupLast.r].length)}`));
+    const list = el('div', 'fxlist');
+    games.forEach((g) => list.append(fixtureItem(g, true, cup.club)));
+    right.append(list);
+  } else right.append(el('p', 'lnote', 'Hier erscheinen die Spiele der letzten Runde mit allen Torschützen.'));
+  wrap.append(right);
+  body.append(wrap);
+}
+
 function buildCupRunning(body, btns) {
   const fmt = cup.format === 'groups' ? 'Gruppenphase + K.-o.' : 'K.-o.-Runde';
   const me = clubById(cup.club).name;
@@ -355,8 +378,10 @@ function buildCupRunning(body, btns) {
   else if (cup.phase === 'groups') status = `Gruppenphase, danach K.-o.-Runde · Deine Mannschaft: ${me}`;
   else status = `${fmt} · ${roundName(cup.ko[cup.ko.length - 1].length)} · ` + (stillIn() ? `${me} ist noch dabei` : `${me} ist ausgeschieden`);
   body.append(el('p', 'lnote', status));
+  body.append(viewTabs([['overview', 'Übersicht'], ['scorers', 'Torschützen']], cupTab, (k) => { cupTab = k; buildCup(); }));
 
-  if (cup.phase === 'groups') buildCupGroups(body);
+  if (cupTab === 'scorers') buildCupScorers(body);
+  else if (cup.phase === 'groups') buildCupGroups(body);
   else buildBracket(body);
 
   const cancelLabel = cup.phase === 'done' ? 'Turnier löschen' : 'Turnier abbrechen';

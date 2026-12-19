@@ -27,6 +27,8 @@ const state = {
   popups: [], particles: [], trail: [],
   lastTime: 0, pauseUntil: 0, kickoffTeam: 0, matchId: 0,
   shake: 0,
+  touches: [],        // letzte Ballberührungen (Spieler-Index), für Torschütze/Vorlage
+  goals: [],          // Tore der laufenden Partie
 };
 
 // Angriffsrichtung: Team 0 (Magenta) greift in Halbzeit 1 nach rechts an
@@ -86,6 +88,7 @@ function resetPositions(kickTeam) {
   const kicker = state.players.find((p) => p.team === kickTeam && !p.gk && p.idx === 1);
   if (kicker) { kicker.x = W / 2 - (kickTeam === 0 ? 24 : -24); kicker.y = H / 2; kicker.face = kickTeam === 0 ? 0 : Math.PI; }
   state.trail = [];
+  state.touches = [];
   state.pauseUntil = performance.now() + 900;
 }
 
@@ -116,7 +119,16 @@ function attachBall(p) {
 }
 
 // Ball abgeben (Schuss, Pass, Flanke)
+// Ballberührung eines Spielers merken (doppelte direkt hintereinander zählen einmal)
+function touch(p) {
+  const i = state.players.indexOf(p), t = state.touches;
+  if (i < 0 || t[t.length - 1] === i) return;
+  t.push(i);
+  if (t.length > 6) t.shift();
+}
+
 function kick(p, dirX, dirY, speed, lift = 0) {
+  touch(p);
   const b = state.ball;
   const len = Math.hypot(dirX, dirY) || 1;
   b.owner = -1;

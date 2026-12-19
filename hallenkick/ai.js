@@ -3,7 +3,10 @@ function scoreGoal(team) {
   if (!state.running) return;
   state.score[team]++;
   $('s' + team).textContent = state.score[team];
+  const ev = goalEvent(team);
+  state.goals.push(ev);
   popup('TOR!', teamColor(team), true);
+  if (ev.s) popup(ev.og ? `Eigentor ${ev.s}` : ev.a ? `${ev.s} · Vorlage ${ev.a}` : ev.s, '#FFFFFF');
   sfx('goal');
   burst(state.ball.x, state.ball.y, teamColor(team), 40);
   state.shake = 0.35;
@@ -47,6 +50,7 @@ function aiPlayer(p, dt) {
     if (hasBall && state.players[b.owner] === p) { passOrClear(p); }
     else if (!hasBall && dist(p.x, p.y, b.x, b.y) < 22 && b.z < 6 && p.cool <= 0) {
       b.owner = state.players.indexOf(p); b.vx = 0; b.vy = 0;
+      touch(p);
     }
     return;
   }
@@ -192,8 +196,9 @@ function endGame() {
   if (state.league) {
     const ctx = state.league;
     state.league = null;
-    if (ctx.kind === 'cup') openCup(cupRecord(ctx, a, b));
-    else openLeague(leagueRecord(ctx, a, b));
+    const ev = matchEvents();
+    if (ctx.kind === 'cup') openCup(cupRecord(ctx, a, b, ev));
+    else openLeague(leagueRecord(ctx, a, b, ev));
     return;
   }
   const txt = a > b ? `${teamName(0)} gewinnt!` : b > a ? `${teamName(1)} gewinnt!` : 'Unentschieden';
@@ -215,6 +220,7 @@ function startMatch(league = null) {
   state.players = makePlayers();
   state.control = 4;
   state.popups = []; state.particles = [];
+  state.goals = [];
   resetPositions(0);
   state.running = true;
   state.matchActive = true;

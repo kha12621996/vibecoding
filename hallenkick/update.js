@@ -117,6 +117,7 @@ function stealBall(p) {
   state.ball.owner = -1;
   attachBall(p);
   state.ball.owner = state.players.indexOf(p);
+  touch(p);
 }
 
 // Grätsche gegen den Ballführenden: Ball wird weggespitzelt, gelegentlich Foul
@@ -135,6 +136,7 @@ function slideTackles() {
       return;
     }
     b.owner = -1;
+    touch(p);
     b.vx = p.slideDir[0] * 260 + (Math.random() - 0.5) * 80;
     b.vy = p.slideDir[1] * 260 + (Math.random() - 0.5) * 80;
     b.z = 0; b.vz = 0;
@@ -175,6 +177,7 @@ function updateBall(dt) {
       if (dist(p.x, p.y, b.x, b.y) < 18) {
         if (p.gk && b.vx * b.vx + b.vy * b.vy > 500 * 500) return;
         b.owner = i; b.vx *= 0.3; b.vy *= 0.3; b.fire = false;
+        touch(p);
       }
     });
   }

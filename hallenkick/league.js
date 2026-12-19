@@ -75,6 +75,7 @@ function finishRound() {
   league.rounds[league.round].forEach((g) => {
     if (g.gh !== null) return;
     g.gh = poisson(1.6); g.ga = poisson(1.35);
+    g.ev = simEvents(g);
   });
   leagueLast = league.round;
   league.round++;
@@ -82,10 +83,11 @@ function finishRound() {
 }
 
 // Ergebnis deines Ligaspiels eintragen (my = deine Tore). Gibt den Text fürs Menü zurück.
-function leagueRecord(ctx, my, opp) {
+function leagueRecord(ctx, my, opp, ev = []) {
   if (!league || ctx.round !== league.round) return `${my} : ${opp}`;
   const g = league.rounds[ctx.round][ctx.idx];
   if (g.h === league.club) { g.gh = my; g.ga = opp; } else { g.gh = opp; g.ga = my; }
+  g.ev = ev;
   const oppName = clubById(g.h === league.club ? g.a : g.h).name;
   finishRound();
   const word = my > opp ? 'Sieg' : my < opp ? 'Niederlage' : 'Unentschieden';
@@ -154,12 +156,10 @@ function btn(text, onClick, disabled = false) {
 }
 
 function fixtureRow(g, withResult) {
-  const mine = g.h === league.club || g.a === league.club;
-  const row = el('div', 'fx' + (mine ? ' me' : ''));
-  const res = withResult && g.gh !== null ? `${g.gh} : ${g.ga}` : '–';
-  row.append(el('span', '', clubById(g.h).name), el('span', 'res', res), el('span', '', clubById(g.a).name));
-  return row;
+  return fixtureItem(g, withResult, league.club);
 }
+
+let leagueTab = 'table';   // Ansicht im Ligamodus: Tabelle oder Torschützen
 
 function buildPick(body, btns) {
   if (!leaguePick) leaguePick = state.names.club[0] || CLUBS[0].id;
@@ -182,6 +182,12 @@ function buildPick(body, btns) {
 }
 
 function buildSeason(body, btns) {
+  body.append(viewTabs([['table', 'Tabelle'], ['scorers', 'Torschützen']], leagueTab, (k) => { leagueTab = k; buildLeague(); }));
+  if (leagueTab === 'scorers') {
+    body.append(scorerTable(league.rounds.flat(), league.club));
+    buildSeasonButtons(btns);
+    return;
+  }
   const wrap = el('div', 'lwrap');
   // Tabelle
   const left = el('div');
@@ -228,7 +234,11 @@ function buildSeason(body, btns) {
   wrap.append(left, right);
   body.append(wrap);
 
-  // Buttons
+  buildSeasonButtons(btns);
+}
+
+function buildSeasonButtons(btns) {
+  const over = seasonOver();
   const cancel = btn(over ? 'Saison löschen' : 'Saison abbrechen', () => {
     if (!cancelArmed) {
       cancelArmed = true;
