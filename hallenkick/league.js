@@ -93,9 +93,19 @@ function leagueRecord(ctx, my, opp) {
 }
 
 function leagueTable() {
+  return standings(league.teams, league.rounds);
+}
+
+// Reihenfolge in Tabellen: Punkte, Tordifferenz, Tore, Name
+function cmpRows(x, y) {
+  return y.pkt - x.pkt || (y.tp - y.tm) - (x.tp - x.tm) || y.tp - x.tp || clubById(x.id).name.localeCompare(clubById(y.id).name);
+}
+
+// Tabelle aus Mannschaften und Spieltagen (Liga und Turnier-Gruppen)
+function standings(teams, rounds) {
   const rows = {};
-  league.teams.forEach((id) => { rows[id] = { id, sp: 0, s: 0, u: 0, n: 0, tp: 0, tm: 0, pkt: 0 }; });
-  league.rounds.forEach((r) => r.forEach((g) => {
+  teams.forEach((id) => { rows[id] = { id, sp: 0, s: 0, u: 0, n: 0, tp: 0, tm: 0, pkt: 0 }; });
+  rounds.forEach((r) => r.forEach((g) => {
     if (g.gh === null) return;
     const h = rows[g.h], a = rows[g.a];
     h.sp++; a.sp++;
@@ -104,8 +114,18 @@ function leagueTable() {
     else if (g.gh < g.ga) { a.s++; h.n++; a.pkt += 3; }
     else { h.u++; a.u++; h.pkt++; a.pkt++; }
   }));
-  return Object.values(rows).sort((x, y) =>
-    y.pkt - x.pkt || (y.tp - y.tm) - (x.tp - x.tm) || y.tp - x.tp || clubById(x.id).name.localeCompare(clubById(y.id).name));
+  return Object.values(rows).sort(cmpRows);
+}
+
+// Namen, Kader und Farben einer Modus-Partie: du steuerst immer Team 0
+function setMatchNames(myId, oppId) {
+  const me = clubById(myId), opp = clubById(oppId);
+  state.matchNames = {
+    teams: [me.name, opp.name],
+    players: [me.players.slice(), opp.players.slice()],
+    colors: [me.color, opp.color],
+    club: [me.id, opp.id],
+  };
 }
 
 // Anpfiff deines Ligaspiels: du steuerst immer Team 0, die Namen kommen aus dem Kader
@@ -113,15 +133,9 @@ function playLeagueMatch() {
   const idx = myGameIdx();
   if (idx < 0) return;
   const g = league.rounds[league.round][idx];
-  const me = clubById(league.club), opp = clubById(g.h === league.club ? g.a : g.h);
-  state.matchNames = {
-    teams: [me.name, opp.name],
-    players: [me.players.slice(), opp.players.slice()],
-    colors: [me.color, opp.color],
-    club: [me.id, opp.id],
-  };
+  setMatchNames(league.club, g.h === league.club ? g.a : g.h);
   $('league').classList.add('hidden');
-  startMatch({ round: league.round, idx });
+  startMatch({ kind: 'league', round: league.round, idx });
 }
 
 // --- Anzeige -------------------------------------------------------------

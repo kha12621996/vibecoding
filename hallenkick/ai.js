@@ -192,7 +192,8 @@ function endGame() {
   if (state.league) {
     const ctx = state.league;
     state.league = null;
-    openLeague(leagueRecord(ctx, a, b));
+    if (ctx.kind === 'cup') openCup(cupRecord(ctx, a, b));
+    else openLeague(leagueRecord(ctx, a, b));
     return;
   }
   const txt = a > b ? `${teamName(0)} gewinnt!` : b > a ? `${teamName(1)} gewinnt!` : 'Unentschieden';

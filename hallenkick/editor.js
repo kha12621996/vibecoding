@@ -187,6 +187,10 @@ function edDelete() {
     edStatus(`„${c.name}“ spielt in der gespeicherten Liga-Saison mit. Lösche zuerst die Saison im Ligamodus.`, 'err');
     return;
   }
+  if (cup && cup.teams.includes(edSel)) {
+    edStatus(`„${c.name}“ spielt im gespeicherten Turnier mit. Brich zuerst das Turnier ab.`, 'err');
+    return;
+  }
   if (edArmed !== 'delete') { edArmed = 'delete'; renderEdBtns(); edStatus('Zum Löschen nochmal klicken.', 'err'); return; }
   clubStore.custom = clubStore.custom.filter((x) => x.id !== edSel);
   saveClubStore();

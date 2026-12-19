@@ -67,6 +67,7 @@ function openMenu(title, text) {
   $('parties').classList.add('hidden');
   $('league').classList.add('hidden');
   $('editor').classList.add('hidden');
+  $('cup').classList.add('hidden');
   $('overlay').classList.remove('ready');
   $('overlay').classList.remove('compact');
   $('overlay').classList.remove('hidden');
@@ -77,6 +78,7 @@ function openMenu(title, text) {
   $('partyBtn').disabled = state.matchActive && !state.matchOver;
   $('leagueBtn').disabled = state.matchActive && !state.matchOver;
   $('editorBtn').disabled = state.matchActive && !state.matchOver;
+  $('cupBtn').disabled = state.matchActive && !state.matchOver;
   $('startBtn').textContent = state.matchActive && !state.matchOver ? 'Neues Spiel' : 'Anpfiff';
   $('quitBtn').classList.toggle('hidden', !state.matchActive || state.matchOver);
 }
