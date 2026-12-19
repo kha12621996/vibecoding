@@ -95,7 +95,7 @@ function aiPlayer(p, dt) {
   moveTowards(p, clampX(t.x), clampY(t.y), MOVE_SPEED * (pressing ? 1.05 : 0.9) * spd(p), dt);
   if (pressing) {
     const o = state.players[b.owner];
-    if (dist(p.x, p.y, o.x, o.y) < 34 && p.cool <= 0 && Math.random() < 0.01) {
+    if (dist(p.x, p.y, o.x, o.y) < 34 && p.cool <= 0 && Math.random() < (profile(p).slide || 0.01)) {
       p.slide = 0.3; p.slideDir = [Math.cos(p.face), Math.sin(p.face)];
     }
   }

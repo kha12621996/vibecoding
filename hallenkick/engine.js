@@ -7,12 +7,17 @@ const G_ACC = 900;
 let HALF_TIME = 90;                                // Sekunden pro Halbzeit
 const MOVE_SPEED = 190;
 
-// Schwierigkeit der CPU-Mannschaft (Team 1). Werte: Tempo, Denkpause (s), Schussquote,
-// Zielungenauigkeit (px), Fehlerrate pro Sekunde am Ball, Torwart-Tempo
+// Schwierigkeit der CPU-Mannschaft (Team 1), sieben Stufen von Kreisliga bis Profiliga.
+// Werte: Tempo, Denkpause (s), Schussquote, Zielungenauigkeit (px), Fehlerrate pro Sekunde am Ball,
+// Torwart-Tempo (bestimmt auch die Haltechance), Grätschen-Neigung beim Pressing (pro Frame)
 const DIFFS = {
-  leicht: { label: 'Kreisliga',   speed: 0.80, think: [1.2, 2.0], shoot: 0.30, aim: 140, err: 0.08,  gk: 170 },
-  mittel: { label: 'Bezirksliga', speed: 0.92, think: [0.8, 1.4], shoot: 0.55, aim: 70,  err: 0.02,  gk: 220 },
-  schwer: { label: 'Landesliga',  speed: 1.04, think: [0.45, 0.9], shoot: 0.80, aim: 25,  err: 0.004, gk: 280 },
+  leicht:   { label: 'Kreisliga',    speed: 0.80, think: [1.2, 2.0],   shoot: 0.30, aim: 140, err: 0.08,  gk: 170, slide: 0.010 },
+  mittel:   { label: 'Bezirksliga',  speed: 0.92, think: [0.8, 1.4],   shoot: 0.55, aim: 70,  err: 0.02,  gk: 220, slide: 0.010 },
+  schwer:   { label: 'Landesliga',   speed: 1.04, think: [0.45, 0.9],  shoot: 0.80, aim: 25,  err: 0.004, gk: 280, slide: 0.010 },
+  verband:  { label: 'Verbandsliga', speed: 1.07, think: [0.38, 0.75], shoot: 0.84, aim: 20,  err: 0.003, gk: 295, slide: 0.012 },
+  ober:     { label: 'Oberliga',     speed: 1.10, think: [0.32, 0.62], shoot: 0.87, aim: 15,  err: 0.002, gk: 310, slide: 0.014 },
+  regional: { label: 'Regionalliga', speed: 1.13, think: [0.26, 0.5],  shoot: 0.90, aim: 10,  err: 0.001, gk: 325, slide: 0.016 },
+  profi:    { label: 'Profiliga',    speed: 1.17, think: [0.2, 0.4],   shoot: 0.93, aim: 6,   err: 0,     gk: 345, slide: 0.020 },
 };
 let DIFF = 'mittel';
 
