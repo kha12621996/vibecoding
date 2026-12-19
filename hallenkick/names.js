@@ -1,4 +1,4 @@
-// Hallenkick – Mannschafts- und Spielernamen. Änderungen wirken erst nach "Bestätigen".
+// Hallenkick – Mannschafts- und Spielernamen der freien Partie. Kader werden im Editor (editor.js) gepflegt.
 const DEFAULT_TEAMS = ['Heim', 'Auswärts'];
 const DEFAULT_PLAYERS = ['Torwart', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5'];
 
@@ -81,75 +81,4 @@ function applyScoreboardNames() {
   $('tn1').style.color = readableColor(teamColor(1));
 }
 
-// Eingabeformular ---------------------------------------------------
-function nameField(label, id, value) {
-  const wrap = document.createElement('label');
-  wrap.className = 'tfield';
-  const span = document.createElement('span');
-  span.textContent = label;
-  const inp = document.createElement('input');
-  inp.type = 'text';
-  inp.maxLength = 14;
-  inp.id = id;
-  inp.value = value;
-  wrap.append(span, inp);
-  return wrap;
-}
-
-function buildTeamForm() {
-  buildClubCols();
-  const g = $('tgrid');
-  g.innerHTML = '';
-  [0, 1].forEach((t) => {
-    const col = document.createElement('div');
-    col.className = 'tcol';
-    const h = document.createElement('h3');
-    h.id = 'thead-' + t;
-    h.textContent = (draft.teams[t] || DEFAULT_TEAMS[t]) + (t === 0 ? ' (du)' : ' (CPU)');
-    col.append(h);
-    for (let i = 0; i < 5; i++) {
-      const row = document.createElement('div');
-      row.className = 'prow';
-      row.append(nameField(i === 0 ? 'Torwart' : 'Feldspieler ' + (i + 1), `in-player-${t}-${i}`, draft.players[t][i]));
-      col.append(row);
-    }
-    g.append(col);
-  });
-}
-
-// Liest die Eingaben nur in den Entwurf, übernommen wird erst beim Bestätigen
-function readNames() {
-  if (!draft) return;
-  [0, 1].forEach((t) => {
-    $('thead-' + t).textContent = draft.teams[t] + (t === 0 ? ' (du)' : ' (CPU)');
-    for (let i = 0; i < 5; i++) {
-      draft.players[t][i] = $(`in-player-${t}-${i}`).value.trim() || DEFAULT_PLAYERS[i];
-    }
-  });
-}
-
-function openTeams() {
-  startDraft();
-  buildTeamForm();
-  $('menu').classList.add('hidden');
-  $('teams').classList.remove('hidden');
-}
-
-// confirmed = true übernimmt den Entwurf, false verwirft ihn
-function closeTeams(confirmed) {
-  if (confirmed) {
-    readNames();
-    commitDraft();
-  } else {
-    discardDraft();
-  }
-  $('teams').classList.add('hidden');
-  if (state.paused) openPause();
-  else openMenu('HALLENKICK', 'Hauptmenü');
-}
-
-$('teamsBtn').addEventListener('click', openTeams);
-$('teamsBack').addEventListener('click', () => closeTeams(false));
-$('teamsOk').addEventListener('click', () => closeTeams(true));
-$('tgrid').addEventListener('input', readNames);
 applyScoreboardNames();

@@ -62,7 +62,6 @@ function openMenu(title, text) {
   $('ovTitle').textContent = title;
   $('ovText').textContent = text;
   $('menu').classList.remove('hidden');
-  $('teams').classList.add('hidden');
   $('tnames').classList.add('hidden');
   $('parties').classList.add('hidden');
   $('league').classList.add('hidden');

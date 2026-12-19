@@ -56,15 +56,14 @@ function syncSelectedClubs(changedId) {
   if (changed) { saveNames(); applyScoreboardNames(); }
 }
 
-// Gespeicherte Auswahl auf geänderte Kader umstellen (nur unveränderte alte Namen)
-(function migrateRenames() {
-  const RENAMES = [['fellbach', 0, 'Simon F', 'Ilkan'], ['strg', 1, 'Miguel', 'Gabriel'],
-    ['hopfenritter', 3, 'Urs', 'Dirk'], ['hopfenritter', 4, 'Martin', 'Raphael R']];
+// Gewählte Mannschaften der freien Partie mit dem aktuellen Kader abgleichen:
+// Spielernamen werden nur noch im Editor geändert
+(function syncSavedSelection() {
   let changed = false;
-  [0, 1].forEach((t) => RENAMES.forEach(([club, i, from, to]) => {
-    const list = state.names.players[t];
-    if (state.names.club[t] === club && list && list[i] === from) { list[i] = to; changed = true; }
-  }));
+  [0, 1].forEach((t) => {
+    const id = state.names.club[t];
+    if (id && clubById(id)) { applyClub(state.names, t, id); changed = true; }
+  });
   if (changed) saveNames();
 })();
 
@@ -119,31 +118,6 @@ function buildClubs() {
   });
   wrap.append(grid);
   g.append(wrap);
-}
-
-// Alle Mannschaften spaltenweise im Spielernamen-Fenster; Klick wählt deine Mannschaft,
-// vorher werden die eingetippten Spielernamen in den Entwurf übernommen
-function buildClubCols() {
-  const g = $('clubCols');
-  if (!g) return;
-  g.innerHTML = '';
-  CLUBS.forEach((c) => {
-    const sel = draft && draft.club[0] === c.id;
-    const b = mk('button', 'colpick' + (sel ? ' on' : ''));
-    b.type = 'button';
-    b.style.setProperty('--c', c.color);
-    const head = mk('span', 'colhead');
-    head.textContent = sel ? draft.teams[0] : c.name;
-    const list = mk('span', 'colplayers');
-    list.textContent = c.players.join(' · ');
-    b.append(head, list);
-    b.addEventListener('click', () => {
-      readNames();
-      pickClub(c.id);
-      buildTeamForm();
-    });
-    g.append(b);
-  });
 }
 
 // Setzt Standardmannschaften, falls im Entwurf noch keine gewählt ist (wird von openTeamNames aufgerufen)
