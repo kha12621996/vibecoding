@@ -242,7 +242,7 @@ function buildCupSetup(body, btns) {
     const b = mk('button', 'pick' + (sel ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    b.style.setProperty('--c', c.color);
+    b.style.setProperty('--c', readableColor(c.color));
     b.append(el('span', 'cur', sel ? '▶' : ''), el('span', 'pname', c.name));
     b.addEventListener('click', () => { cupSetup.club = c.id; buildCup(); });
     grid.append(b);
@@ -265,7 +265,7 @@ function groupTable(group, gi) {
     const tr = el('tr', [r.id === cup.club ? 'me' : '', i < qualify ? 'q' : ''].join(' ').trim());
     const c = clubById(r.id);
     const name = el('td', 'tn', c.name);
-    name.style.setProperty('--c', c.color);
+    name.style.setProperty('--c', readableColor(c.color));
     const diff = r.tp - r.tm;
     tr.append(el('td', '', `${i + 1}.`), name, el('td', '', r.sp), el('td', '', `${r.tp}:${r.tm}`), el('td', 'opt', diff > 0 ? `+${diff}` : diff), el('td', 'pk', r.pkt));
     tbody.append(tr);
@@ -316,7 +316,7 @@ function bracketTeam(id, score, game) {
   const done = game.w !== null && game.a !== null;
   const cls = id === null ? 'tbd' : !done ? '' : game.w === id ? 'win' : 'lose';
   const row = el('div', 'bt ' + cls);
-  if (id) row.style.setProperty('--c', clubById(id).color);
+  if (id) row.style.setProperty('--c', readableColor(clubById(id).color));
   row.append(el('span', '', id ? clubById(id).name : (game.a === null && game.w ? 'Freilos' : '–')), el('span', 'sc', score === null ? '' : String(score)));
   return row;
 }

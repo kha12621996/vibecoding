@@ -171,7 +171,7 @@ function buildPick(body, btns) {
     const b = mk('button', 'pick' + (sel ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    b.style.setProperty('--c', c.color);
+    b.style.setProperty('--c', readableColor(c.color));
     b.append(el('span', 'cur', sel ? '▶' : ''), el('span', 'pname', c.name));
     b.addEventListener('click', () => { leaguePick = c.id; buildLeague(); });
     grid.append(b);
@@ -203,7 +203,7 @@ function buildSeason(body, btns) {
     const tr = el('tr', r.id === league.club ? 'me' : '');
     const c = clubById(r.id);
     const name = el('td', 'tn', c.name);
-    name.style.setProperty('--c', c.color);
+    name.style.setProperty('--c', readableColor(c.color));
     const diff = r.tp - r.tm;
     tr.append(el('td', '', `${i + 1}.`), name, el('td', '', r.sp), el('td', 'opt', r.s), el('td', 'opt', r.u), el('td', 'opt', r.n),
       el('td', '', `${r.tp}:${r.tm}`), el('td', 'opt', diff > 0 ? `+${diff}` : diff), el('td', 'pk', r.pkt));

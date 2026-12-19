@@ -123,7 +123,7 @@ function scorerTable(games, club, limit = 15) {
     const c = clubById(r.club);
     const tr = el('tr', r.club === club ? 'me' : '');
     const name = el('td', 'tn', r.name);
-    name.style.setProperty('--c', c.color);
+    name.style.setProperty('--c', readableColor(c.color));
     tr.append(el('td', '', `${place}.`), name, el('td', 'tn plain opt', c.name), el('td', 'pk', r.g), el('td', '', r.a), el('td', '', r.g + r.a));
     tbody.append(tr);
   });

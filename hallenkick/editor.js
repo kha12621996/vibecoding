@@ -4,7 +4,7 @@ const MAX_CLUBS = 16;
 const TEAM_NAME_MAX = 22;
 const PLAYER_NAME_MAX = 14;
 // Trikotfarben ohne Rasengrün und ohne das Gelb der Torhüter
-const PALETTE = ['#FF2D95', '#2BA8FF', '#FF8A00', '#E10600', '#8E5BFF', '#00D1C1', '#A9B4C2', '#FFFFFF', '#1E3A8A', '#8B4513', '#FF6F91', '#C77DFF'];
+const PALETTE = ['#FF2D95', '#2BA8FF', '#FF8A00', '#E10600', '#8E5BFF', '#00D1C1', '#A9B4C2', '#FFFFFF', '#111111', '#1E3A8A', '#8B4513', '#FF6F91', '#C77DFF'];
 const NEW_ID = '__new';
 
 let edSel = null;      // gewählte Mannschaft (id) oder NEW_ID
@@ -63,7 +63,7 @@ function renderEdList() {
     const b = mk('button', 'pick' + (sel ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    b.style.setProperty('--c', c.color);
+    b.style.setProperty('--c', readableColor(c.color));
     const name = el('span', 'pname', c.name);
     if (!isDefaultClub(c.id)) name.append(el('span', 'edtag', 'eigene'));
     else if (clubStore.edits[c.id]) name.append(el('span', 'edtag', 'geändert'));

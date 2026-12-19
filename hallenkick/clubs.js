@@ -107,7 +107,7 @@ function buildClubs() {
     const b = mk('button', 'pick' + (sel ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    b.style.setProperty('--c', c.color);
+    b.style.setProperty('--c', readableColor(c.color));
     const cur = mk('span', 'cur');
     cur.textContent = sel ? '▶' : '';
     const name = mk('span', 'pname');
@@ -137,7 +137,7 @@ function buildParty() {
       const b = mk('button', 'pick' + (sel ? ' on' : ''));
       b.type = 'button';
       b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-      b.style.setProperty('--c', c.color);
+      b.style.setProperty('--c', readableColor(c.color));
       const cur = mk('span', 'cur');
       cur.textContent = sel ? '▶' : '';
       const name = mk('span', 'pname');

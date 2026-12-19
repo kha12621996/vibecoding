@@ -64,7 +64,7 @@ function readableColor(hex) {
   const n = parseInt(m[1], 16), rgb = [n >> 16, (n >> 8) & 255, n & 255];
   const lin = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  if (lum >= 0.18) return hex;
+  if (lum >= 0.1) return hex;
   const t = lum < 0.05 ? 0.6 : 0.45; // Anteil Weiß
   return '#' + rgb.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
 }
