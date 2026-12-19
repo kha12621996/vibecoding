@@ -135,6 +135,7 @@ function kick(p, dirX, dirY, speed, lift = 0) {
   b.x = p.x + (dirX / len) * 16; b.y = p.y + (dirY / len) * 16;
   b.vx = (dirX / len) * speed; b.vy = (dirY / len) * speed;
   b.vz = lift; b.z = lift > 0 ? 2 : 0;
+  b.saveTry = null;
   p.cool = 0.35;
   if (typeof sfx === 'function') sfx('kick');
 }

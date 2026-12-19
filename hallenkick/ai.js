@@ -47,8 +47,11 @@ function aiPlayer(p, dt) {
     const gx = ownGoalX(p.team) + (ownGoalX(p.team) < W / 2 ? 14 : -14);
     const ty = Math.min(GOAL_BOT - 10, Math.max(GOAL_TOP + 10, b.y));
     moveTowards(p, gx, ty, gkSpeed(p), dt);
-    if (hasBall && state.players[b.owner] === p) { passOrClear(p); }
-    else if (!hasBall && dist(p.x, p.y, b.x, b.y) < 22 && b.z < 6 && p.cool <= 0) {
+    if (hasBall && state.players[b.owner] === p) {
+      p.face = awayDir(p) > 0 ? 0 : Math.PI; // Ball vor dem Torwart, nicht im eigenen Tor
+      passOrClear(p);
+    } else if (!hasBall && dist(p.x, p.y, b.x, b.y) < 22 && b.z < 6 && p.cool <= 0) {
+      if (!keeperSaves(p)) return;
       b.owner = state.players.indexOf(p); b.vx = 0; b.vy = 0;
       touch(p);
     }
@@ -159,11 +162,43 @@ function nearestFieldIdx(team, x, y) {
   return state.players[best] ? state.players[best].idx : -1;
 }
 
+// Richtung weg vom eigenen Tor: +1 = nach rechts, -1 = nach links
+function awayDir(p) {
+  return ownGoalX(p.team) < W / 2 ? 1 : -1;
+}
+
+// Torwart spielt ab: zu einem freien Mitspieler vor ihm, sonst weit nach vorn – nie zum eigenen Tor
 function passOrClear(p) {
-  const b = state.ball;
   if (p.aiT > 0) return;
   p.aiT = 0.8;
-  kick(p, Math.cos(p.face) * 1 + (Math.random() - 0.5), (Math.random() - 0.5) * 2, 420);
+  const away = awayDir(p);
+  const target = bestPassTarget(p);
+  if (target && (target.x - p.x) * away > 40 && Math.random() < 0.6) kick(p, target.x - p.x, target.y - p.y, 430);
+  else kick(p, away, (Math.random() - 0.5) * 1.2, 420);
+}
+
+// Hält der Torwart einen Ball in Reichweite? Langsame Bälle immer, harte Schüsse je nach
+// Tempo und Torwartstärke. Jeder Schuss bekommt nur einen Versuch. Bei einem harten Schuss
+// kann er auch abwehren (ohne Ballkontakt fürs Protokoll: ein Abpraller ins Tor zählt für den Schützen).
+function keeperSaves(p) {
+  const b = state.ball;
+  const sp = Math.hypot(b.vx, b.vy);
+  if (sp <= 450) return true;
+  if (b.saveTry === p.team) return false;
+  b.saveTry = p.team;
+  const base = 0.45 + (gkSpeed(p) - 170) / 110 * 0.35;          // 0,45 (schwach) bis 0,80 (stark)
+  const chance = Math.min(0.85, Math.max(0.15, base - (sp - 450) / 1800));
+  if (Math.random() > chance) return false;                    // verpasst
+  if (sp > 800 && Math.random() < 0.5) {                        // abgewehrt
+    const away = awayDir(p);
+    b.vx = away * (180 + Math.random() * 160);
+    b.vy = (Math.random() - 0.5) * 360;
+    b.fire = false;
+    popup('PARIERT!', '#FFC233');
+    return false;
+  }
+  popup('GEHALTEN!', '#FFC233');
+  return true;
 }
 
 // Halbzeit / Spielende, Zeit läuft

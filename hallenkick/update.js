@@ -175,7 +175,7 @@ function updateBall(dt) {
     state.players.forEach((p, i) => {
       if (b.owner >= 0 || p.cool > 0 || b.z > 4) return;
       if (dist(p.x, p.y, b.x, b.y) < 18) {
-        if (p.gk && b.vx * b.vx + b.vy * b.vy > 500 * 500) return;
+        if (p.gk && b.vx * b.vx + b.vy * b.vy > 450 * 450) return; // harte Schüsse: keeperSaves() in ai.js
         b.owner = i; b.vx *= 0.3; b.vy *= 0.3; b.fire = false;
         touch(p);
       }
