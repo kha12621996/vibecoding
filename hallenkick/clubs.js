@@ -1,7 +1,8 @@
-// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine von sieben Mannschaften,
+// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine der Mannschaften,
 // der Gegner (CPU) wird automatisch gesetzt. Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
-// Nutzt mk() aus teamnames.js.
-const CLUBS = [
+// Nutzt mk() aus teamnames.js. Änderungen und eigene Mannschaften aus dem Editor (editor.js)
+// liegen im Browser und werden über die Standardmannschaften gelegt.
+const DEFAULT_CLUBS = [
   { id: 'kickperts', name: 'Kicksperts', color: '#FF2D95', players: ['Peter B', 'Nikolaos', 'Kosta', 'Lukas', 'Ideal'] },
   { id: 'fellbach', name: 'SG Fellbach', color: '#2BA8FF', players: ['Ilkan', 'Niklas', 'Khalid', 'Kha', 'Torben'] },
   { id: 'eintracht', name: 'Eintracht Gala', color: '#FF8A00', players: ['Joshua R', 'Thorsten', 'Sinan', 'Muhsin', 'Musti'] },
@@ -10,6 +11,50 @@ const CLUBS = [
   { id: 'hopfenritter', name: 'Hopfenritter', color: '#00D1C1', players: ['Frank', 'Daniel', 'Mario', 'Dirk', 'Raphael R'] },
   { id: 'alteeliten', name: 'Die Alten Eliten', color: '#A9B4C2', players: ['Markus', 'Martin', 'Urs', 'Nick', 'Raphael H'] },
 ];
+
+// Editor-Daten: edits = geänderte Standardmannschaften (nach id), custom = eigene Mannschaften
+const CLUB_KEY = 'hallenkick-clubs';
+let clubStore = loadClubStore();
+const CLUBS = [];
+rebuildClubs();
+
+function loadClubStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLUB_KEY));
+    if (s && typeof s.edits === 'object' && Array.isArray(s.custom)) return s;
+  } catch (e) { /* localStorage evtl. gesperrt oder kaputt */ }
+  return { edits: {}, custom: [] };
+}
+
+function saveClubStore() {
+  try { localStorage.setItem(CLUB_KEY, JSON.stringify(clubStore)); } catch (e) { /* ignorieren */ }
+}
+
+// Liste neu aufbauen (in place, damit alle Dateien dieselbe CLUBS-Liste behalten)
+function rebuildClubs() {
+  const list = DEFAULT_CLUBS.map((c) => {
+    const e = clubStore.edits[c.id];
+    return e ? { id: c.id, name: e.name, color: e.color, players: e.players.slice() } : { ...c, players: c.players.slice() };
+  }).concat(clubStore.custom.map((c) => ({ ...c, players: c.players.slice() })));
+  CLUBS.splice(0, CLUBS.length, ...list);
+}
+
+function isDefaultClub(id) {
+  return DEFAULT_CLUBS.some((c) => c.id === id);
+}
+
+// Gewählte Mannschaften der freien Partie an eine geänderte oder gelöschte Mannschaft anpassen
+function syncSelectedClubs(changedId) {
+  let changed = false;
+  [0, 1].forEach((t) => {
+    const id = state.names.club[t];
+    if (!id || id !== changedId) return;
+    if (clubById(id)) applyClub(state.names, t, id);
+    else applyClub(state.names, t, CLUBS.find((c) => c.id !== state.names.club[1 - t]).id);
+    changed = true;
+  });
+  if (changed) { saveNames(); applyScoreboardNames(); }
+}
 
 // Gespeicherte Auswahl auf geänderte Kader umstellen (nur unveränderte alte Namen)
 (function migrateRenames() {

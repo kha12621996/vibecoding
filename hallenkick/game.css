@@ -132,3 +132,26 @@ button{font:inherit;cursor:pointer}
 .lwrap .sidehead{font-size:20px}
 .tbtns button:disabled{opacity:.4;cursor:not-allowed}
 @media (max-width:640px){.lwrap{grid-template-columns:1fr}.ltable .opt{display:none}}
+
+/* Editor */
+#editor{width:min(880px,94vw)}
+.ewrap{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);gap:24px;text-align:left}
+.edadd{margin-top:8px;align-self:flex-start;background:none;border:1px dashed #3A3A46;color:#F5F5F5;border-radius:10px;padding:8px 14px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;cursor:pointer}
+.edadd:hover,.edadd:focus-visible{border-color:#FF8A00;outline:none}
+.edadd:disabled{opacity:.4;cursor:not-allowed}
+.edform{display:flex;flex-direction:column;gap:8px}
+.edform .tfield input{font-size:16px}
+.edplayers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
+#edList .pick{font-size:19px;padding:3px 4px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw{width:30px;height:30px;border-radius:8px;border:2px solid transparent;background:var(--c);cursor:pointer;padding:0}
+.sw.on{border-color:#FFFFFF;box-shadow:0 0 0 2px #0B0B0E inset}
+.sw:focus-visible{outline:2px solid #FF8A00;outline-offset:2px}
+.swatches input[type=color]{width:38px;height:30px;padding:0;border:1px solid #2A2A33;border-radius:8px;background:#15151B;cursor:pointer}
+.edtag{font-size:12px;color:#8A8A98;font-family:Inter,sans-serif;font-style:normal;font-weight:600;text-transform:none;margin-left:6px}
+#editor .lnote{min-height:20px;margin:10px 0 0;text-align:left}
+#edStatus.err{color:#FF5C5C}
+#edStatus.ok{color:#5BE37D}
+@media (max-width:640px){.ewrap{grid-template-columns:1fr}.edplayers{grid-template-columns:1fr}}
+.overlay.compact{gap:10px}
+.overlay.compact h1{font-size:clamp(32px,4.5vw,44px)}

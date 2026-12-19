@@ -57,6 +57,18 @@ function teamColor(t) {
   return curNames().colors[t] || (t === 0 ? '#FF2D95' : '#2BA8FF');
 }
 
+// Schriftfarbe für Namen auf dunklem Grund: zu dunkle Teamfarben werden aufgehellt
+function readableColor(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return hex;
+  const n = parseInt(m[1], 16), rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  const lin = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  if (lum >= 0.18) return hex;
+  const t = lum < 0.05 ? 0.6 : 0.45; // Anteil Weiß
+  return '#' + rgb.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
 function playerName(p) {
   const list = curNames().players[p.team] || [];
   return (list[p.idx] || DEFAULT_PLAYERS[p.idx] || 'Spieler').slice(0, 12);
@@ -65,8 +77,8 @@ function playerName(p) {
 function applyScoreboardNames() {
   $('tn0').textContent = teamName(0);
   $('tn1').textContent = teamName(1);
-  $('tn0').style.color = teamColor(0);
-  $('tn1').style.color = teamColor(1);
+  $('tn0').style.color = readableColor(teamColor(0));
+  $('tn1').style.color = readableColor(teamColor(1));
 }
 
 // Eingabeformular ---------------------------------------------------

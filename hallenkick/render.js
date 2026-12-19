@@ -173,7 +173,7 @@ function drawNameTag(p, isControl) {
   const y = p.y - 46;
   ctx.fillStyle = isControl ? '#FFFFFF' : 'rgba(11,11,14,0.75)';
   ctx.fillRect(p.x - w / 2, y - 7, w, 14);
-  ctx.fillStyle = isControl ? '#0B0B0E' : teamColor(p.team);
+  ctx.fillStyle = isControl ? '#0B0B0E' : readableColor(teamColor(p.team));
   ctx.fillText(name, p.x, y + 0.5);
 }
 

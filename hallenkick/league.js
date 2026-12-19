@@ -253,6 +253,7 @@ function openLeague(msg) {
   openMenu('LIGAMODUS', msg || title);
   $('menu').classList.add('hidden');
   $('league').classList.remove('hidden');
+  $('overlay').classList.add('compact');
   buildLeague();
 }
 
