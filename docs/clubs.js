@@ -1,6 +1,6 @@
-// Hallenkick – Mannschaftsauswahl im einfachen Stil: du wählst eine der Mannschaften,
-// der Gegner (CPU) wird automatisch gesetzt. Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
-// Nutzt mk() aus teamnames.js. Änderungen und eigene Mannschaften aus dem Editor (editor.js)
+// Hallenkick – Mannschaften und Partie-Auswahl (deine Mannschaft und Gegner).
+// Auswahl wirkt erst nach "Bestätigen" (Entwurf in names.js).
+// Nutzt mk() aus names.js. Änderungen und eigene Mannschaften aus dem Editor (editor.js)
 // liegen im Browser und werden über die Standardmannschaften gelegt.
 const DEFAULT_CLUBS = [
   { id: 'kickperts', name: 'Kicksperts', color: '#FF2D95', players: ['Peter B', 'Nikolaos', 'Kosta', 'Lukas', 'Ideal'] },
@@ -87,44 +87,10 @@ function applyClub(N, t, id) {
   N.club[t] = c.id;
 }
 
-// Du wählst eine Mannschaft. Ist sie beim Gegner, bekommt er deine bisherige (oder die nächste).
-function pickClub(id) {
-  const N = draft;
-  if (N.club[0] === id) return;
-  if (N.club[1] === id) applyClub(N, 1, N.club[0] || nextClubId(id));
-  applyClub(N, 0, id);
-  buildClubs();
-  liveSave();
-}
-
-function buildClubs() {
-  const g = $('clubGrid');
-  g.innerHTML = '';
-  const wrap = mk('div', 'cwrap');
-  const grid = mk('div', 'pgrid');
-  CLUBS.forEach((c) => {
-    const sel = draft.club[0] === c.id;
-    const b = mk('button', 'pick' + (sel ? ' on' : ''));
-    b.type = 'button';
-    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    b.style.setProperty('--c', readableColor(c.color));
-    const cur = mk('span', 'cur');
-    cur.textContent = sel ? '▶' : '';
-    const name = mk('span', 'pname');
-    name.textContent = sel ? draft.teams[0] : c.name;
-    b.append(cur, name);
-    b.addEventListener('click', () => pickClub(c.id));
-    grid.append(b);
-  });
-  wrap.append(grid);
-  g.append(wrap);
-}
-
-// Setzt Standardmannschaften, falls im Entwurf noch keine gewählt ist (wird von openTeamNames aufgerufen)
+// Setzt Standardmannschaften, falls im Entwurf noch keine gewählt ist (wird von openParty aufgerufen)
 function prepareClubs() {
   if (!draft.club[0]) applyClub(draft, 0, CLUBS[0].id);
   if (!draft.club[1]) applyClub(draft, 1, nextClubId(draft.club[0]));
-  buildClubs();
 }
 
 // Partie: links deine Mannschaft, rechts der Gegner. Beide Seiten wählen aus denselben Mannschaften.

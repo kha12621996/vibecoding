@@ -49,6 +49,13 @@ function curNames() {
   return state.matchNames || state.names;
 }
 
+// Kleines Hilfsmittel: Element mit Klasse anlegen (genutzt von Partie, Liga, Turnier, Editor)
+function mk(tag, cls) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  return e;
+}
+
 function teamName(t) {
   return curNames().teams[t] || DEFAULT_TEAMS[t];
 }

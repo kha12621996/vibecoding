@@ -123,7 +123,6 @@ function openMenu(title, text) {
   $('ovTitle').textContent = title;
   $('ovText').textContent = text;
   $('menu').classList.remove('hidden');
-  $('tnames').classList.add('hidden');
   $('parties').classList.add('hidden');
   $('league').classList.add('hidden');
   $('editor').classList.add('hidden');
@@ -134,7 +133,6 @@ function openMenu(title, text) {
   $('resumeBtn').disabled = !state.matchActive || state.matchOver;
   $('duration').disabled = state.matchActive && !state.matchOver;
   $('difficulty').disabled = state.matchActive && !state.matchOver;
-  $('teamNamesBtn').disabled = state.matchActive && !state.matchOver;
   $('partyBtn').disabled = state.matchActive && !state.matchOver;
   $('leagueBtn').disabled = state.matchActive && !state.matchOver;
   $('editorBtn').disabled = state.matchActive && !state.matchOver;

@@ -1,9 +1,9 @@
 // Hallenkick – Service Worker: speichert alle Spieldateien, damit das Spiel offline läuft.
 // Bei einer neuen Version CACHE hochzählen, dann werden die Dateien neu geladen.
-const CACHE = 'hallenkick-v2';
+const CACHE = 'hallenkick-v3';
 const FILES = [
   './', './index.html', './game.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './cover.webp',
-  './engine.js', './update.js', './ai.js', './render.js', './names.js', './clubs.js', './teamnames.js',
+  './engine.js', './update.js', './ai.js', './render.js', './names.js', './clubs.js',
   './menu.js', './league.js', './stats.js', './cup.js', './editor.js', './input.js',
 ];
 
