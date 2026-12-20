@@ -196,11 +196,19 @@ function drawSprite(p, t, moving) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(p.num), -1, -23 + bob);
 
-  // Kopf mit Haaren
+  // Kopf mit Haaren (weibliche Figur: längere Haare am Hinterkopf und Pferdeschwanz, der beim Laufen schwingt)
+  const female = playerGender(p) === 'f';
+  if (female) {
+    const sway = moving ? Math.sin(phase) * 1.4 : 0;
+    ctx.fillStyle = hair; ctx.strokeStyle = O; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.ellipse(-5.6 + sway * 0.4, -29.5 + bob, 2.4, 4.6, 0.45 + sway * 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-1.5, -31 + bob, 4.6, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = skin; ctx.strokeStyle = O; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(1, -33 + bob, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = hair;
-  ctx.beginPath(); ctx.arc(1, -34 + bob, 5.3, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  if (female) { ctx.beginPath(); ctx.arc(1, -33.6 + bob, 5.6, Math.PI * 0.8, Math.PI * 1.97); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(1, -34 + bob, 5.3, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); }
   ctx.fillStyle = O;
   ctx.beginPath(); ctx.arc(3, -33.5 + bob, 0.8, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -216,6 +224,11 @@ function drawPlayer(p, isControl, t) {
     ctx.fillStyle = k.shirt; ctx.beginPath(); ctx.rect(-6, -6, 16, 12); ctx.fill(); ctx.stroke();
     ctx.fillStyle = k.shorts; ctx.beginPath(); ctx.rect(-14, -5, 9, 10); ctx.fill(); ctx.stroke();
     ctx.fillStyle = SKINS[p.idx % SKINS.length];
+    if (playerGender(p) === 'f') { // Haare wehen bei der Grätsche nach hinten
+      ctx.fillStyle = HAIRS[(p.idx + p.team) % HAIRS.length];
+      ctx.beginPath(); ctx.ellipse(8.5, 0, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = SKINS[p.idx % SKINS.length];
+    }
     ctx.beginPath(); ctx.arc(13, 0, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     line(-14, -2, -22, -4, 4, k.socks);
     line(-14, 2, -22, 4, 4, k.socks);

@@ -1,11 +1,13 @@
 // Hallenkick – Mannschafts- und Spielernamen der freien Partie. Kader werden im Editor (editor.js) gepflegt.
 const DEFAULT_TEAMS = ['Heim', 'Auswärts'];
 const DEFAULT_PLAYERS = ['Torwart', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5'];
+const DEFAULT_PLAYERS_F = ['Torhüterin', 'Spielerin 2', 'Spielerin 3', 'Spielerin 4', 'Spielerin 5'];
+const MALE5 = () => ['m', 'm', 'm', 'm', 'm'];   // Figur je Spieler: 'm' = männlich, 'f' = weiblich
 
 function loadNames() {
   const fallback = {
     teams: DEFAULT_TEAMS.slice(), players: [DEFAULT_PLAYERS.slice(), DEFAULT_PLAYERS.slice()],
-    club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
+    genders: [MALE5(), MALE5()], club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
   };
   try {
     const s = JSON.parse(localStorage.getItem('hallenkick-names'));
@@ -13,6 +15,7 @@ function loadNames() {
       delete s.pdiff; // frühere Spielerstufen werden nicht mehr verwendet
       s.club = Array.isArray(s.club) ? s.club : ['', ''];
       s.colors = Array.isArray(s.colors) ? s.colors : ['#FF2D95', '#2BA8FF'];
+      s.genders = Array.isArray(s.genders) ? s.genders : [MALE5(), MALE5()];
       return s;
     }
   } catch (e) { /* localStorage evtl. gesperrt oder kaputt */ }
@@ -74,6 +77,12 @@ function readableColor(hex) {
   if (lum >= 0.1) return hex;
   const t = lum < 0.05 ? 0.6 : 0.45; // Anteil Weiß
   return '#' + rgb.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+// Figur eines Spielers in der laufenden Partie: 'm' oder 'f'
+function playerGender(p) {
+  const g = curNames().genders;
+  return (g && g[p.team] && g[p.team][p.idx]) === 'f' ? 'f' : 'm';
 }
 
 function playerName(p) {

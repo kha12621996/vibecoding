@@ -232,3 +232,13 @@ html.touch .team{gap:6px;min-width:0}
 .overlay.intro > :not(.cover){display:none !important}
 .overlay.intro .cover{display:block;width:100%;height:100%;min-height:0;flex:1 1 auto;object-fit:contain;margin:0}
 .stage:has(.overlay.intro) .menubtn{display:none}
+
+/* Editor: Umschalter Mann/Frau neben dem Spielernamen */
+.prow2{display:flex;gap:6px;align-items:stretch}
+.prow2 input{flex:1;min-width:0}
+.gtoggle{display:flex;flex:none;border:1px solid #2A2A33;border-radius:8px;overflow:hidden}
+.gbtn{background:#15151B;color:#8A8A98;border:0;padding:0 9px;min-height:34px;font:600 13px Inter,sans-serif;cursor:pointer}
+.gbtn + .gbtn{border-left:1px solid #2A2A33}
+.gbtn.on{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E}
+.gbtn:focus-visible{outline:2px solid #FF8A00;outline-offset:-2px}
+html.touch .gbtn{min-height:40px;padding:0 12px}

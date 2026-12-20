@@ -18,11 +18,12 @@ function edLoad(id) {
   edArmed = '';
   if (id === NEW_ID) {
     const used = new Set(CLUBS.map((c) => c.color.toUpperCase()));
-    edDraft = { name: '', color: PALETTE.find((c) => !used.has(c)) || PALETTE[0], players: ['', '', '', '', ''] };
+    edDraft = { name: '', color: PALETTE.find((c) => !used.has(c)) || PALETTE[0], players: ['', '', '', '', ''], genders: MALE5() };
   } else {
     const c = clubById(id);
-    edDraft = { name: c.name, color: c.color, players: c.players.slice(0, 5) };
+    edDraft = { name: c.name, color: c.color, players: c.players.slice(0, 5), genders: (c.genders || MALE5()).slice(0, 5) };
     while (edDraft.players.length < 5) edDraft.players.push('');
+    while (edDraft.genders.length < 5) edDraft.genders.push('m');
   }
 }
 
@@ -96,6 +97,44 @@ function edField(label, value, max, onInput) {
   return wrap;
 }
 
+// Spielerfeld: Name plus Umschalter, ob die Figur männlich oder weiblich ist
+function edPlayerField(i) {
+  const label = (g) => (i === 0 ? (g === 'f' ? 'Torhüterin' : 'Torwart') : (g === 'f' ? 'Feldspielerin ' : 'Feldspieler ') + (i + 1));
+  const wrap = el('div', 'tfield');
+  const cap = el('span', '', label(edDraft.genders[i]));
+  cap.id = `edp-${i}`;
+  const row = el('div', 'prow2');
+  const inp = mk('input');
+  inp.type = 'text';
+  inp.maxLength = PLAYER_NAME_MAX;
+  inp.value = edDraft.players[i];
+  inp.setAttribute('aria-labelledby', cap.id);
+  inp.addEventListener('input', () => { edDraft.players[i] = inp.value; edMarkDirty(); });
+  const seg = el('div', 'gtoggle');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', 'Figur');
+  [['m', 'Mann'], ['f', 'Frau']].forEach(([g, text]) => {
+    const b = el('button', 'gbtn' + (edDraft.genders[i] === g ? ' on' : ''), text);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', edDraft.genders[i] === g ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      if (edDraft.genders[i] === g) return;
+      edDraft.genders[i] = g;
+      seg.querySelectorAll('.gbtn').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      cap.textContent = label(g);
+      edMarkDirty();
+    });
+    seg.append(b);
+  });
+  row.append(inp, seg);
+  wrap.append(cap, row);
+  return wrap;
+}
+
 function renderEdForm() {
   const f = $('edForm');
   f.innerHTML = '';
@@ -132,7 +171,7 @@ function renderEdForm() {
 
   const pg = el('div', 'edplayers');
   for (let i = 0; i < 5; i++) {
-    pg.append(edField(i === 0 ? 'Torwart' : 'Feldspieler ' + (i + 1), edDraft.players[i], PLAYER_NAME_MAX, (v) => { edDraft.players[i] = v; }));
+    pg.append(edPlayerField(i));
   }
   form.append(pg);
   f.append(form);
@@ -157,8 +196,9 @@ function edSave() {
   const dup = CLUBS.find((c) => c.id !== edSel && c.name.toLowerCase() === name.toLowerCase());
   if (dup) { edStatus(`Den Namen „${name}“ gibt es schon.`, 'err'); return; }
   const color = /^#[0-9A-Fa-f]{6}$/.test(edDraft.color) ? edDraft.color.toUpperCase() : PALETTE[0];
-  const players = edDraft.players.map((p, i) => p.trim().replace(/\s+/g, ' ') || DEFAULT_PLAYERS[i]);
-  const data = { name, color, players };
+  const genders = edDraft.genders.map((g) => (g === 'f' ? 'f' : 'm'));
+  const players = edDraft.players.map((p, i) => p.trim().replace(/\s+/g, ' ') || (genders[i] === 'f' ? DEFAULT_PLAYERS_F : DEFAULT_PLAYERS)[i]);
+  const data = { name, color, players, genders };
 
   let id = edSel;
   if (id === NEW_ID) {
@@ -166,7 +206,7 @@ function edSave() {
     clubStore.custom.push({ id, ...data });
   } else if (isDefaultClub(id)) {
     const d = DEFAULT_CLUBS.find((c) => c.id === id);
-    const same = d.name === name && d.color.toUpperCase() === color && d.players.every((p, i) => p === players[i]);
+    const same = d.name === name && d.color.toUpperCase() === color && d.players.every((p, i) => p === players[i]) && genders.every((g) => g === 'm');
     if (same) delete clubStore.edits[id];
     else clubStore.edits[id] = data;
   } else {

@@ -125,6 +125,7 @@ function setMatchNames(myId, oppId) {
   state.matchNames = {
     teams: [me.name, opp.name],
     players: [me.players.slice(), opp.players.slice()],
+    genders: [(me.genders || MALE5()).slice(), (opp.genders || MALE5()).slice()],
     colors: [me.color, opp.color],
     club: [me.id, opp.id],
   };
