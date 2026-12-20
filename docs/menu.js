@@ -119,6 +119,7 @@ function sfx(name) {
 // Menü-Anzeige -------------------------------------------------------
 function openMenu(title, text) {
   $('overlay').classList.remove('intro'); // Startbild (Cover) ausblenden
+  $('overlay').scrollTop = 0;              // jedes Menü beginnt oben
   $('clickHint').classList.add('hidden');
   $('ovTitle').textContent = title;
   $('ovText').textContent = text;
@@ -127,6 +128,7 @@ function openMenu(title, text) {
   $('league').classList.add('hidden');
   $('editor').classList.add('hidden');
   $('cup').classList.add('hidden');
+  $('subs').classList.add('hidden');
   $('overlay').classList.remove('ready');
   $('overlay').classList.remove('compact');
   $('overlay').classList.remove('hidden');
@@ -137,6 +139,7 @@ function openMenu(title, text) {
   $('leagueBtn').disabled = state.matchActive && !state.matchOver;
   $('editorBtn').disabled = state.matchActive && !state.matchOver;
   $('cupBtn').disabled = state.matchActive && !state.matchOver;
+  $('subBtn').classList.toggle('hidden', !(state.matchActive && !state.matchOver && !state.halftime && hasBench(0)));
   $('startBtn').textContent = state.matchActive && !state.matchOver ? 'Neues Spiel' : 'Anpfiff';
   $('quitBtn').classList.toggle('hidden', !state.matchActive || state.matchOver);
 }
@@ -153,9 +156,11 @@ function openPause() {
 
 function resumeGame() {
   if (!state.matchActive || state.matchOver) return;
+  if (state.halftime) { startSecondHalf(); return; } // Weiter aus dem Halbzeit-Bildschirm
   state.paused = false;
   input.pressed.length = 0;
   hideMenu();
+  flushSubPopups();
 }
 
 // Spiel beenden: laufende Partie ohne Wertung abbrechen, zurück ins Hauptmenü
@@ -163,6 +168,7 @@ function quitMatch() {
   if (!state.matchActive || state.matchOver) return;
   state.matchId++;            // ausstehende Tor-/Halbzeit-Timer ignorieren
   state.league = null;        // abgebrochenes Ligaspiel wird nicht gewertet
+  state.halftime = false;
   state.matchNames = null;
   applyScoreboardNames();
   state.matchActive = false;

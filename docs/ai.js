@@ -26,7 +26,7 @@ const LEGACY = { speed: 1, think: [0.7, 1.3], shoot: 0.6, aim: 60, err: 0, gk: 2
 function profile(p) {
   return p.team === 1 ? DIFFS[DIFF] : LEGACY;
 }
-function spd(p) { return profile(p).speed; }
+function spd(p) { return profile(p).speed * staminaFactor(p); } // müde Spieler sind langsamer
 function gkSpeed(p) { return profile(p).gk; }
 function errChance(p) { return profile(p).err; }
 function aimNoise(p) { return profile(p).aim; }
@@ -215,7 +215,7 @@ function tickClock(dt) {
       const id = state.matchId;
       setTimeout(() => {
         if (id !== state.matchId || state.matchOver) return;
-        state.running = true; resetPositions(1);
+        halftimeBreak(); // Wechsel zur Halbzeit (subs.js), sonst direkt weiter
       }, 1800);
     } else {
       endGame();
@@ -251,6 +251,8 @@ function startMatch(league = null) {
   if (!league) state.matchNames = null;
   applyScoreboardNames();
   state.matchId++;
+  state.matchActive = true;   // für die Aufstellung schon hier setzen
+  buildLineup();
   state.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0;
   state.half = 1; state.timeLeft = HALF_TIME; $('half').textContent = '1. HALBZEIT';
   state.players = makePlayers();
@@ -286,7 +288,8 @@ function step(dt) {
     if (input.ax || input.ay) { dx = input.ax; dy = input.ay; } // Joystick (Touch)
     if (dx || dy) {
       const l = Math.hypot(dx, dy);
-      hp.vx = (dx / l) * MOVE_SPEED; hp.vy = (dy / l) * MOVE_SPEED;
+      const sp = MOVE_SPEED * staminaFactor(hp);
+      hp.vx = (dx / l) * sp; hp.vy = (dy / l) * sp;
       hp.face = Math.atan2(dy, dx);
     } else { hp.vx = 0; hp.vy = 0; }
   }
@@ -318,5 +321,6 @@ function step(dt) {
   // Schleppe und Effekte
   state.trail.forEach((t) => t.t += dt);
   state.trail = state.trail.filter((t) => t.t < 0.25);
+  tickStamina(dt);
   tickClock(dt);
 }

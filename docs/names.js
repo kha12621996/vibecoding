@@ -7,7 +7,7 @@ const MALE5 = () => ['m', 'm', 'm', 'm', 'm'];   // Figur je Spieler: 'm' = män
 function loadNames() {
   const fallback = {
     teams: DEFAULT_TEAMS.slice(), players: [DEFAULT_PLAYERS.slice(), DEFAULT_PLAYERS.slice()],
-    genders: [MALE5(), MALE5()], club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
+    genders: [MALE5(), MALE5()], bench: [[], []], benchGenders: [[], []], club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
   };
   try {
     const s = JSON.parse(localStorage.getItem('hallenkick-names'));
@@ -16,6 +16,8 @@ function loadNames() {
       s.club = Array.isArray(s.club) ? s.club : ['', ''];
       s.colors = Array.isArray(s.colors) ? s.colors : ['#FF2D95', '#2BA8FF'];
       s.genders = Array.isArray(s.genders) ? s.genders : [MALE5(), MALE5()];
+      s.bench = Array.isArray(s.bench) ? s.bench : [[], []];
+      s.benchGenders = Array.isArray(s.benchGenders) ? s.benchGenders : [[], []];
       return s;
     }
   } catch (e) { /* localStorage evtl. gesperrt oder kaputt */ }
@@ -81,11 +83,15 @@ function readableColor(hex) {
 
 // Figur eines Spielers in der laufenden Partie: 'm' oder 'f'
 function playerGender(p) {
+  const r = lineupIdx(p); // in der Partie zählt die aktuelle Aufstellung (nach Wechseln)
+  if (r >= 0) return state.lineup.genders[p.team][r] === 'f' ? 'f' : 'm';
   const g = curNames().genders;
   return (g && g[p.team] && g[p.team][p.idx]) === 'f' ? 'f' : 'm';
 }
 
 function playerName(p) {
+  const r = lineupIdx(p);
+  if (r >= 0) return (state.lineup.roster[p.team][r] || DEFAULT_PLAYERS[p.idx] || 'Spieler').slice(0, 12);
   const list = curNames().players[p.team] || [];
   return (list[p.idx] || DEFAULT_PLAYERS[p.idx] || 'Spieler').slice(0, 12);
 }

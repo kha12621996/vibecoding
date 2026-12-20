@@ -126,6 +126,8 @@ function setMatchNames(myId, oppId) {
     teams: [me.name, opp.name],
     players: [me.players.slice(), opp.players.slice()],
     genders: [(me.genders || MALE5()).slice(), (opp.genders || MALE5()).slice()],
+    bench: [(me.bench || []).slice(), (opp.bench || []).slice()],
+    benchGenders: [(me.benchGenders || []).slice(), (opp.benchGenders || []).slice()],
     colors: [me.color, opp.color],
     club: [me.id, opp.id],
   };

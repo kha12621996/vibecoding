@@ -242,3 +242,25 @@ html.touch .team{gap:6px;min-width:0}
 .gbtn.on{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E}
 .gbtn:focus-visible{outline:2px solid #FF8A00;outline-offset:-2px}
 html.touch .gbtn{min-height:40px;padding:0 12px}
+
+/* Auswechseln (Pause und Halbzeit) */
+#subs{width:min(820px,94vw)}
+#subs .tbtns{position:sticky;bottom:-24px;z-index:1;background:#0B0B0E;padding:10px 0 14px;margin-top:6px}
+.subwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;text-align:left}
+.subrow{display:grid;grid-template-columns:46px minmax(0,1fr) 72px 40px;align-items:center;gap:8px;width:100%;min-height:44px;margin-bottom:6px;padding:6px 10px;background:#15151B;border:1px solid #2A2A33;border-radius:10px;color:#F5F5F5;font:600 15px Inter,sans-serif;text-align:left;cursor:pointer}
+.subrow.on{border-color:#FF8A00;box-shadow:0 0 0 1px #FF8A00 inset;background:#1F1A1C}
+.subrow:focus-visible{outline:2px solid #FF8A00;outline-offset:2px}
+.subpos{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:17px;color:#FF8A00}
+.subname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subbar{height:8px;background:#2A2A33;border-radius:4px;overflow:hidden}
+.subfill{display:block;height:100%;background:#5BE37D}
+.subfill.mid{background:#FFC233}
+.subfill.low{background:#FF5C5C}
+.subpct{font-size:12px;color:#8A8A98;text-align:right;white-space:nowrap}
+#subs .lnote{text-align:left;margin-top:8px}
+#subsStatus.err{color:#FF5C5C}
+#subsStatus.ok{color:#5BE37D}
+@media (max-width:640px){.subwrap{grid-template-columns:1fr}}
+/* Editor: Auswechselspieler */
+.edbench-h{margin:8px 0 0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:17px;text-transform:uppercase;color:#FFFFFF}
+.edbench-h small{font-family:Inter,sans-serif;font-style:normal;font-weight:400;font-size:12px;text-transform:none;color:#8A8A98;margin-left:6px}

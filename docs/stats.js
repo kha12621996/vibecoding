@@ -23,6 +23,8 @@ function matchMinute() {
 }
 
 function fullName(p) {
+  const r = lineupIdx(p);
+  if (r >= 0) return state.lineup.roster[p.team][r];
   return rosterName(curNames().players[p.team], p.idx);
 }
 
@@ -51,14 +53,19 @@ function matchEvents() {
 // Ausgewürfelte Torschützen für ein simuliertes Ergebnis
 function simEvents(g) {
   const ev = [];
+  // Kader inkl. Bank: Auswechselspieler kommen seltener zum Einsatz und treffen seltener
+  const squad = (id) => {
+    const c = clubById(id), B = (c.bench || []).filter(Boolean);
+    return { names: c.players.slice(0, 5).concat(B), sw: SCORE_W.concat(B.map(() => 0.45)), aw: ASSIST_W.concat(B.map(() => 0.4)) };
+  };
   const side = (club, opp, n) => {
-    const P = clubById(club).players, O = clubById(opp).players;
+    const P = squad(club), O = squad(opp);
     for (let k = 0; k < n; k++) {
       const m = 1 + Math.floor(Math.random() * 40);
-      if (Math.random() < 0.04) { ev.push({ c: club, s: rosterName(O, pickWeighted(ASSIST_W, -1)), a: null, og: true, m }); continue; }
-      const si = pickWeighted(SCORE_W, -1);
-      const ai = Math.random() < 0.6 ? pickWeighted(ASSIST_W, si) : -1;
-      ev.push({ c: club, s: rosterName(P, si), a: ai >= 0 ? rosterName(P, ai) : null, og: false, m });
+      if (Math.random() < 0.04) { ev.push({ c: club, s: rosterName(O.names, pickWeighted(O.aw, -1)), a: null, og: true, m }); continue; }
+      const si = pickWeighted(P.sw, -1);
+      const ai = Math.random() < 0.6 ? pickWeighted(P.aw, si) : -1;
+      ev.push({ c: club, s: rosterName(P.names, si), a: ai >= 0 ? rosterName(P.names, ai) : null, og: false, m });
     }
   };
   side(g.h, g.a, g.gh);

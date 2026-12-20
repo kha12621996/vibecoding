@@ -34,9 +34,11 @@ function saveClubStore() {
 function rebuildClubs() {
   const list = DEFAULT_CLUBS.map((c) => {
     const e = clubStore.edits[c.id];
-    return e ? { id: c.id, name: e.name, color: e.color, players: e.players.slice(), genders: (e.genders || MALE5()).slice() }
-      : { ...c, players: c.players.slice(), genders: (c.genders || MALE5()).slice() };
-  }).concat(clubStore.custom.map((c) => ({ ...c, players: c.players.slice(), genders: (c.genders || MALE5()).slice() })));
+    const src = e || c;
+    return { id: c.id, name: src.name, color: src.color, players: src.players.slice(), genders: (src.genders || MALE5()).slice(),
+      bench: (src.bench || []).slice(), benchGenders: (src.benchGenders || []).slice() };
+  }).concat(clubStore.custom.map((c) => ({ ...c, players: c.players.slice(), genders: (c.genders || MALE5()).slice(),
+    bench: (c.bench || []).slice(), benchGenders: (c.benchGenders || []).slice() })));
   CLUBS.splice(0, CLUBS.length, ...list);
 }
 
@@ -86,6 +88,10 @@ function applyClub(N, t, id) {
   N.players[t] = c.players.slice();
   if (!Array.isArray(N.genders)) N.genders = [MALE5(), MALE5()];
   N.genders[t] = (c.genders || MALE5()).slice();
+  if (!Array.isArray(N.bench)) N.bench = [[], []];
+  if (!Array.isArray(N.benchGenders)) N.benchGenders = [[], []];
+  N.bench[t] = (c.bench || []).slice();
+  N.benchGenders[t] = (c.benchGenders || []).slice();
   N.colors[t] = c.color;
   N.club[t] = c.id;
 }
