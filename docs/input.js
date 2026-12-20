@@ -18,6 +18,8 @@ function setInput(action, on) {
 window.addEventListener('keydown', (e) => {
   // In Eingabefeldern (Namen, Lautstärke, Spielzeit) werden alle Tasten normal getippt
   if (e.target && e.target.matches && e.target.matches('input, textarea, select')) return;
+  // Startbild: Enter oder Leertaste öffnet das Hauptmenü
+  if (!state.ready && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); readyClicked(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (!e.repeat) togglePause();
     e.preventDefault();

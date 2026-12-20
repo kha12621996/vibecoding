@@ -118,6 +118,7 @@ function sfx(name) {
 
 // Menü-Anzeige -------------------------------------------------------
 function openMenu(title, text) {
+  $('overlay').classList.remove('intro'); // Startbild (Cover) ausblenden
   $('clickHint').classList.add('hidden');
   $('ovTitle').textContent = title;
   $('ovText').textContent = text;
