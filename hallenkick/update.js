@@ -1,5 +1,5 @@
 // Hallenkick – Update pro Frame: Bewegung, KI, Ball, Aktionen
-const input = { up: false, down: false, left: false, right: false, shoot: false, pressed: [] };
+const input = { up: false, down: false, left: false, right: false, shoot: false, ax: 0, ay: 0, pressed: [] }; // ax/ay: Joystick
 
 function humanPlayer() { return state.players[state.control]; }
 

@@ -283,6 +283,7 @@ function step(dt) {
   if (hp.slide <= 0) {
     let dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     let dy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+    if (input.ax || input.ay) { dx = input.ax; dy = input.ay; } // Joystick (Touch)
     if (dx || dy) {
       const l = Math.hypot(dx, dy);
       hp.vx = (dx / l) * MOVE_SPEED; hp.vy = (dy / l) * MOVE_SPEED;

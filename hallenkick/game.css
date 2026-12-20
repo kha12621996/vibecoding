@@ -18,24 +18,16 @@ body{margin:0;background:#0B0B0E;color:#F5F5F5;font-family:Inter,sans-serif;min-
 .power{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(320px,60%);height:12px;background:#15151B;border:1px solid #2A2A33;border-radius:6px;overflow:hidden;opacity:0;transition:opacity .15s}
 .power.on{opacity:1}
 .power .fill{height:100%;width:0;background:linear-gradient(90deg,#FF2D95,#FF8A00)}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0B0B0E;text-align:center;padding:24px;overflow-y:auto}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;background:#0B0B0E;text-align:center;padding:24px;overflow-y:auto}
 .overlay.hidden{display:none}
 .overlay h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:72px;line-height:.9;text-transform:uppercase;color:#FFFFFF}
 .overlay p{margin:0;font-size:18px;color:#B8B8C4;max-width:560px}
 button{font:inherit;cursor:pointer}
 #startBtn{margin-top:4px;background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0;border-radius:12px;padding:14px 38px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:28px;text-transform:uppercase}
-.pad{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
-.dpad [data-k=up]{grid-column:2;grid-row:1}
-.dpad [data-k=left]{grid-column:1;grid-row:2}
-.dpad [data-k=down]{grid-column:2;grid-row:2}
-.dpad [data-k=right]{grid-column:3;grid-row:2}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-width:260px;max-width:520px}
 .pad button{background:#15151B;color:#FFFFFF;border:1px solid #2A2A33;border-radius:12px;min-height:48px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;user-select:none;-webkit-user-select:none;touch-action:none}
 .pad button:active,.pad button.down{border-color:#FF8A00;background:#1F1A1C}
 .pad .b-shoot{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0}
 .help{margin:0;font-size:14px;color:#B8B8C4;text-align:center}
-@media (min-width:760px){.pad{display:none}}
 .hidden{display:none !important}
 .menu{display:flex;flex-direction:column;gap:8px;min-width:300px;margin-top:4px}
 .menu button{background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:12px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:21px;text-transform:uppercase}
@@ -179,3 +171,58 @@ button{font:inherit;cursor:pointer}
 @media (max-width:640px){.lwrap.many .cupgroups,.lwrap.many .cupdays{grid-template-columns:1fr}}
 /* Buttonleiste bleibt beim Scrollen sichtbar */
 #league .tbtns,#cup .tbtns,#editor .tbtns{position:sticky;bottom:-24px;z-index:1;background:#0B0B0E;padding:10px 0 14px;margin-top:6px}
+
+/* ===== Touch-Geräte (Android-Handy, Tablet) ===== */
+.pad,.rotatehint,.touchonly{display:none}
+html.touch,html.touch body{overscroll-behavior:none}
+html.touch .help{display:none}
+html.touch .touchonly{display:block}
+html.touch .pad{display:flex;align-items:center;justify-content:space-between;gap:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stickzone{display:flex;align-items:center;justify-content:center}
+.stick{position:relative;width:148px;height:148px;border-radius:50%;background:radial-gradient(circle,#1F1F28 0,#15151B 70%);border:2px solid #2A2A33;touch-action:none}
+.stick.on{border-color:#FF8A00}
+.knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:linear-gradient(135deg,#3A3A46,#22222B);border:2px solid #4A4A58;box-shadow:0 4px 10px rgba(0,0,0,.5);pointer-events:none}
+.stick.on .knob{border-color:#FF8A00}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;max-width:340px}
+.pad button{background:#15151B;color:#FFFFFF;border:1px solid #2A2A33;border-radius:12px;min-height:52px;padding:4px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:17px;text-transform:uppercase;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+.pad button.down{border-color:#FF8A00;background:#1F1A1C}
+.pad .b-shoot{grid-column:span 3;min-height:64px;font-size:24px;background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0}
+.pad .b-shoot.down{filter:brightness(1.2)}
+html.touch .pad .acts button:not(.b-shoot){font-size:clamp(11px,3.1vw,16px);letter-spacing:-0.2px;padding:2px}
+html.touch .rotatehint{display:block;margin:0;font-size:13px;color:#8A8A98;text-align:center}
+/* Menüs über den ganzen Bildschirm */
+html.touch .overlay{position:fixed;inset:0;z-index:30;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+/* Hochformat: kompakte Anzeigetafel */
+html.touch .wrap{padding:8px;gap:8px}
+html.touch .scoreboard{padding:6px 10px;gap:6px}
+html.touch .score{font-size:34px}
+html.touch .tname{font-size:17px;max-width:30vw}
+html.touch .time{font-size:28px}
+html.touch .half{font-size:12px}
+html.touch .team{gap:6px;min-width:0}
+/* Querformat: Joystick links, Spielfeld in der Mitte, Tasten rechts */
+@media (orientation:landscape) and (max-height:600px){
+  html.touch body{overflow:hidden}
+  html.touch .wrap{max-width:none;height:100vh;height:100dvh;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px 8px;align-items:center}
+  html.touch .scoreboard{grid-column:1 / -1;padding:2px 12px;border-radius:10px}
+  html.touch .score{font-size:24px}
+  html.touch .tname{font-size:15px}
+  html.touch .time{font-size:20px}
+  html.touch .half{font-size:10px}
+  html.touch .pad{display:contents}
+  html.touch .stickzone{grid-column:1;grid-row:2;height:100%;width:100%}
+  html.touch .stage{grid-column:2;grid-row:2;width:min(calc((100dvh - 54px) * 1020 / 656), calc(100vw - 260px));aspect-ratio:1020/656;justify-self:center;align-self:center}
+  html.touch #pitch{width:100%;height:100%;aspect-ratio:auto}
+  html.touch .acts{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;max-width:220px;width:100%;justify-self:center}
+  html.touch .pad .b-shoot{grid-column:span 2;min-height:72px}
+  html.touch .pad button{min-height:46px;font-size:15px}
+  html.touch .stick{width:min(140px,40vh,100%);height:auto;aspect-ratio:1;flex-shrink:0}
+  html.touch .rotatehint{display:none}
+  html.touch .pad .acts button:not(.b-shoot){font-size:15px}
+  html.touch .overlay{gap:8px}
+  html.touch .overlay h1{font-size:34px}
+  html.touch .overlay p{font-size:15px}
+  html.touch .menu{gap:6px}
+  html.touch .menu button{padding:6px 16px;font-size:18px}
+  html.touch .menu #startBtn{padding:8px 16px;font-size:22px}
+}
