@@ -1,6 +1,6 @@
 // Hallenkick – Service Worker: speichert alle Spieldateien, damit das Spiel offline läuft.
 // Bei einer neuen Version CACHE hochzählen, dann werden die Dateien neu geladen.
-const CACHE = 'hallenkick-v14';
+const CACHE = 'hallenkick-v15';
 const FILES = [
   './', './index.html', './game.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cover.webp',
   './engine.js', './update.js', './ai.js', './render.js', './names.js', './clubs.js',

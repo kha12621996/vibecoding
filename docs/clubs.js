@@ -62,14 +62,22 @@ function syncSelectedClubs(changedId) {
 }
 
 // Gewählte Mannschaften der freien Partie mit dem aktuellen Kader abgleichen:
-// Spielernamen werden nur noch im Editor geändert
+// Spielernamen werden nur noch im Editor geändert. Ist (noch) keine gültige Mannschaft
+// gewählt – z. B. auf einem neuen Gerät oder in der frisch installierten App –, werden wie im
+// Partie-Fenster die erste und die nächste Mannschaft gesetzt. Sonst zeigte das Spielfeld nur
+// Platzhalter wie „Spieler 2“ statt der Namen aus dem Editor.
 (function syncSavedSelection() {
-  let changed = false;
+  const N = state.names;
+  if (!Array.isArray(N.club)) N.club = ['', ''];
   [0, 1].forEach((t) => {
-    const id = state.names.club[t];
-    if (id && clubById(id)) { applyClub(state.names, t, id); changed = true; }
+    const id = N.club[t];
+    if (id && clubById(id)) { applyClub(N, t, id); return; }
+    const other = N.club[1 - t];
+    const pick = t === 0 ? CLUBS[0].id : nextClubId(N.club[0]);
+    applyClub(N, t, pick !== other || CLUBS.length < 2 ? pick : nextClubId(pick));
   });
-  if (changed) saveNames();
+  saveNames();
+  applyScoreboardNames();
 })();
 
 function clubById(id) {
