@@ -6,9 +6,12 @@
 <title>Hallenkick</title>
 <meta name="theme-color" content="#0B0B0E">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hallenkick">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
   // Touch-Gerät (Handy/Tablet) früh erkennen, damit das passende Layout sofort greift
   if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.documentElement.classList.add('touch');
@@ -70,6 +73,10 @@
         <p class="lnote" id="keysStatus" role="status"></p>
         <div class="tbtns" id="keysBtns"></div>
       </div>
+      <div class="teams hidden" id="install">
+        <div id="installBody"></div>
+        <div class="tbtns" id="installBtns"></div>
+      </div>
       <div class="teams hidden" id="editor">
         <div class="ewrap">
           <div><h3 class="sidehead">Mannschaften</h3><div class="cgrid1" id="edList"></div></div>
@@ -90,6 +97,7 @@
         <button id="editorBtn" type="button">Editor</button>
         <button id="musicBtn" type="button">Musik</button>
         <button id="keysBtn" type="button" class="desktoponly">Tastenbelegung</button>
+        <button id="installBtn" type="button" class="hidden">Als App installieren</button>
         <label class="vol">Lautstärke
           <input type="range" id="vol" min="0" max="100" value="70">
           <span id="volVal">70</span>
@@ -152,6 +160,7 @@
 <script src="editor.js"></script>
 <script src="keys.js"></script>
 <script src="music.js"></script>
+<script src="install.js"></script>
 <script src="input.js"></script>
 </body>
 </html>
