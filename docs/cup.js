@@ -235,7 +235,7 @@ function buildCupSetup(body, btns) {
   }
   body.append(el('p', 'lnote', info));
 
-  body.append(el('h3', 'sidehead', 'Deine Mannschaft'));
+  body.append(el('h3', 'sidehead', 'Wähle deine Mannschaft'));
   const grid = el('div', 'pgrid');
   CLUBS.forEach((c) => {
     const sel = cupSetup.club === c.id;
@@ -370,39 +370,53 @@ function buildCupScorers(body) {
   body.append(wrap);
 }
 
+// Zurück zur Turnierauswahl (das gespeicherte Turnier endet dabei); Form und Mannschaft vorausgewählt
+function cupToSetup(msg) {
+  if (cup) cupSetup = { format: cup.format, club: cup.club };
+  cup = null; cupLast = null; cupTab = 'overview';
+  saveCup();
+  openCup(msg);
+}
+
 function buildCupRunning(body, btns) {
   const fmt = cup.format === 'groups' ? 'Gruppenphase + K.-o.' : 'K.-o.-Runde';
   const me = clubById(cup.club).name;
   let status;
   if (cup.phase === 'done') status = cup.champion === cup.club ? `Glückwunsch! ${me} gewinnt das Turnier.` : `Turniersieger: ${clubById(cup.champion).name}.`;
-  else if (cup.phase === 'groups') status = `Gruppenphase, danach K.-o.-Runde · Deine Mannschaft: ${me}`;
+  else if (cup.phase === 'groups') status = 'Gruppenphase, danach K.-o.-Runde';
   else status = `${fmt} · ${roundName(cup.ko[cup.ko.length - 1].length)} · ` + (stillIn() ? `${me} ist noch dabei` : `${me} ist ausgeschieden`);
   body.append(el('p', 'lnote', status));
+  const myClub = clubById(cup.club);
+  const who = el('p', 'lnote myteam');
+  const chip = el('strong', '', myClub.name);
+  chip.style.setProperty('--c', readableColor(myClub.color));
+  who.append('Deine Mannschaft: ', chip);
+  body.append(who);
   body.append(viewTabs([['overview', 'Übersicht'], ['scorers', 'Torschützen']], cupTab, (k) => { cupTab = k; buildCup(); }));
 
   if (cupTab === 'scorers') buildCupScorers(body);
   else if (cup.phase === 'groups') buildCupGroups(body);
   else buildBracket(body);
 
-  const cancelLabel = cup.phase === 'done' ? 'Turnier löschen' : 'Turnier abbrechen';
-  const cancel = btn(cancelLabel, () => {
-    if (!cupCancelArmed) {
-      cupCancelArmed = true;
-      cancel.textContent = 'Wirklich? Nochmal klicken';
-      setTimeout(() => { cupCancelArmed = false; if (cancel.isConnected) cancel.textContent = cancelLabel; }, 3000);
-      return;
-    }
-    cupSetup = { format: cup.format, club: cup.club };
-    cup = null; cupLast = null;
-    saveCup();
-    openCup('Neues Turnier: Form und Mannschaft wählen');
-  });
-  btns.append(cancel, btn('Zurück ins Menü', closeCup));
-
   if (cup.phase === 'done') {
-    btns.append(btn('Neues Turnier', () => { startCup(cup.format, cup.club); openCup('Neues Turnier gestartet'); }));
+    btns.append(btn('Zurück ins Menü', closeCup));
+    btns.append(btn('Neues Turnier', () => cupToSetup('Neues Turnier: Form und Mannschaft wählen')));
     return;
   }
+  // Mannschaft wechseln beendet das laufende Turnier, daher zweiter Klick zur Bestätigung
+  const label = 'Mannschaft wechseln';
+  const change = btn(label, () => {
+    if (!cupCancelArmed) {
+      cupCancelArmed = true;
+      change.textContent = 'Turnier beenden? Nochmal klicken';
+      setTimeout(() => { cupCancelArmed = false; if (change.isConnected) change.textContent = label; }, 3000);
+      return;
+    }
+    cupCancelArmed = false;
+    cupToSetup('Neues Turnier: Form und Mannschaft wählen');
+  });
+  btns.append(change, btn('Zurück ins Menü', closeCup));
+
   const m = myCupGame();
   if (m) {
     const opp = clubById(m.game.h === cup.club ? m.game.a : m.game.h).name;

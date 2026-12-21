@@ -166,7 +166,7 @@ let leagueTab = 'table';   // Ansicht im Ligamodus: Tabelle oder Torschützen
 
 function buildPick(body, btns) {
   if (!leaguePick) leaguePick = state.names.club[0] || CLUBS[0].id;
-  body.append(el('h3', 'sidehead', 'Deine Mannschaft für die Saison'));
+  body.append(el('h3', 'sidehead', 'Wähle deine Mannschaft für die Saison'));
   body.append(el('p', 'lnote', `${CLUBS.length} Mannschaften, jeder gegen jeden. Sieg 3 Punkte, Unentschieden 1 Punkt.`));
   const grid = el('div', 'pgrid');
   CLUBS.forEach((c) => {
@@ -185,6 +185,12 @@ function buildPick(body, btns) {
 }
 
 function buildSeason(body, btns) {
+  const myClub = clubById(league.club);
+  const who = el('p', 'lnote myteam');
+  const chip = el('strong', '', myClub.name);
+  chip.style.setProperty('--c', readableColor(myClub.color));
+  who.append('Deine Mannschaft: ', chip);
+  body.append(who);
   body.append(viewTabs([['table', 'Tabelle'], ['scorers', 'Torschützen']], leagueTab, (k) => { leagueTab = k; buildLeague(); }));
   if (leagueTab === 'scorers') {
     body.append(scorerTable(league.rounds.flat(), league.club));
@@ -240,25 +246,35 @@ function buildSeason(body, btns) {
   buildSeasonButtons(btns);
 }
 
+// Zurück zur Mannschaftswahl (die gespeicherte Saison endet dabei); bisherige Mannschaft vorausgewählt
+function leagueToPick(msg) {
+  leaguePick = league ? league.club : leaguePick;
+  league = null; leagueLast = null; leagueTab = 'table';
+  saveLeague();
+  openLeague(msg);
+}
+
 function buildSeasonButtons(btns) {
   const over = seasonOver();
-  const cancel = btn(over ? 'Saison löschen' : 'Saison abbrechen', () => {
+  if (over) {
+    btns.append(btn('Zurück ins Menü', closeLeague));
+    btns.append(btn('Neue Saison', () => leagueToPick('Neue Saison: Mannschaft wählen')));
+    return;
+  }
+  // Mannschaft wechseln beendet die laufende Saison, daher zweiter Klick zur Bestätigung
+  const label = 'Mannschaft wechseln';
+  const change = btn(label, () => {
     if (!cancelArmed) {
       cancelArmed = true;
-      cancel.textContent = 'Wirklich? Nochmal klicken';
-      setTimeout(() => { cancelArmed = false; if (cancel.isConnected) cancel.textContent = over ? 'Saison löschen' : 'Saison abbrechen'; }, 3000);
+      change.textContent = 'Saison beenden? Nochmal klicken';
+      setTimeout(() => { cancelArmed = false; if (change.isConnected) change.textContent = label; }, 3000);
       return;
     }
     cancelArmed = false;
-    leaguePick = league.club;
-    league = null; leagueLast = null;
-    saveLeague();
-    openLeague('Neue Saison: Mannschaft wählen');
+    leagueToPick('Neue Saison: Mannschaft wählen');
   });
-  btns.append(cancel, btn('Zurück ins Menü', closeLeague));
-  if (over) {
-    btns.append(btn('Neue Saison', () => { startSeason(league.club); openLeague('Neue Saison gestartet'); }));
-  } else if (myGameIdx() < 0) {
+  btns.append(change, btn('Zurück ins Menü', closeLeague));
+  if (myGameIdx() < 0) {
     btns.append(btn('Spieltag simulieren', () => { finishRound(); openLeague(`${leagueLast + 1}. Spieltag simuliert`); }));
   } else {
     const g = league.rounds[league.round][myGameIdx()];

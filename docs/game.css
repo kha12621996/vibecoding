@@ -306,3 +306,7 @@ html.touch .desktoponly{display:none !important}
 .micon:disabled{opacity:.3;cursor:not-allowed}
 .micon:hover:not(:disabled){border-color:#FF8A00;color:#FFFFFF}
 @media (max-width:640px){.mwrap{grid-template-columns:1fr}}
+
+/* Liga/Turnier: eigene Mannschaft gut sichtbar */
+.myteam{margin:0 0 8px !important;font-size:15px !important}
+.myteam strong{color:#FFFFFF;border-left:5px solid var(--c);padding-left:8px;margin-left:4px;font-weight:600}
