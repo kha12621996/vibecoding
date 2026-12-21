@@ -15,6 +15,11 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.matches && e.target.matches('input, textarea, select')) return;
   // Startbild: Enter oder Leertaste öffnet das Hauptmenü
   if (!state.ready && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); readyClicked(); return; }
+  // Abspann: Enter, Leertaste oder Esc überspringen
+  if (state.credits) {
+    if (['Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); if (!e.repeat) endCredits(); }
+    return;
+  }
   if (KEYMAP[e.code] === 'pause') {
     if (!e.repeat) togglePause();
     e.preventDefault();

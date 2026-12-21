@@ -120,6 +120,7 @@ function sfx(name) {
 // Menü-Anzeige -------------------------------------------------------
 function openMenu(title, text) {
   $('overlay').classList.remove('intro'); // Startbild (Cover) ausblenden
+  $('overlay').classList.remove('credits-mode');
   $('overlay').scrollTop = 0;              // jedes Menü beginnt oben
   $('clickHint').classList.add('hidden');
   $('ovTitle').textContent = title;
@@ -207,7 +208,7 @@ function readyClicked() {
   if (state.ready) return;
   state.ready = true;
   initAudio();
-  openMenu('HALLENKICK', 'Hauptmenü');
+  showCredits(); // Abspann (credits.js), danach Hauptmenü
 }
 
 $('vol').addEventListener('input', (e) => setVolume(e.target.value / 100));

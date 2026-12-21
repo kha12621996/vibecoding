@@ -330,3 +330,27 @@ html.touch .skin{width:30px;height:30px}
 .instcard .lnote{margin:8px 0 0 !important;text-align:left}
 .instgo{width:100%;min-height:48px;background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:22px;text-transform:uppercase;cursor:pointer}
 .insturl{font-family:Inter,sans-serif;font-weight:600;color:#FF8A00;word-break:break-all}
+
+/* Abspann vor dem Hauptmenü: Text läuft langsam nach oben */
+.credits{display:none}
+.overlay.credits-mode{padding:0;background:#000 !important;justify-content:center}
+.overlay.credits-mode > :not(.credits){display:none !important}
+.overlay.credits-mode .credits{display:block;position:absolute;inset:0;margin:0;overflow:hidden;
+  background:radial-gradient(ellipse 80% 45% at 50% 115%,rgba(255,45,149,.22),transparent 70%),radial-gradient(ellipse 60% 35% at 50% -10%,rgba(255,138,0,.12),transparent 70%),#000}
+.stage:has(.overlay.credits-mode) .menubtn{display:none}
+.crollwrap{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 14%,#000 86%,transparent 100%)}
+.croll{position:absolute;left:50%;top:0;width:min(600px,86%);transform:translate(-50%,100vh);text-align:center;will-change:transform}
+.croll p{margin:0 0 22px;font:400 clamp(16px,2vw,19px)/1.7 Inter,sans-serif;color:#D9D9E1;text-wrap:pretty}
+.croll .ceyebrow{margin:0 0 6px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:16px;letter-spacing:.3em;text-transform:uppercase;color:#FF8A00}
+.croll .ctitle{margin:0 0 34px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;text-transform:uppercase;color:#FFFFFF}
+.croll .cfinal{margin:0 0 10px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(28px,4.4vw,42px);line-height:1.15;text-transform:uppercase;
+  background:linear-gradient(90deg,#FF2D95,#FF8A00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.croll .cfinal:first-of-type{margin-top:46px}
+.cskip{position:absolute;right:12px;bottom:12px;z-index:2;min-height:44px;padding:8px 16px;background:rgba(21,21,27,.85);color:#F5F5F5;border:1px solid #2A2A33;border-radius:10px;
+  font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;cursor:pointer}
+.cskip:hover,.cskip:focus-visible{border-color:#FF8A00;outline:none}
+html.touch .cskip{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+/* Bewegung reduziert: Text steht still und lässt sich scrollen */
+.credits.static .crollwrap{overflow-y:auto;-webkit-mask-image:none;mask-image:none}
+.credits.static .croll{position:relative;transform:translateX(-50%);padding:40px 0 90px}
+@media (orientation:landscape) and (max-height:600px){html.touch .croll{width:min(560px,calc(100% - 370px))}html.touch .cskip{font-size:15px;padding:6px 10px;min-height:40px}}
