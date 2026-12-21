@@ -60,6 +60,16 @@
         <p class="lnote" id="subsStatus" role="status"></p>
         <div class="tbtns" id="subsBtns"></div>
       </div>
+      <div class="teams hidden" id="music">
+        <div id="musicBody"></div>
+        <p class="lnote" id="musicStatus" role="status"></p>
+        <div class="tbtns" id="musicBtns"></div>
+      </div>
+      <div class="teams hidden" id="keys">
+        <div id="keysBody"></div>
+        <p class="lnote" id="keysStatus" role="status"></p>
+        <div class="tbtns" id="keysBtns"></div>
+      </div>
       <div class="teams hidden" id="editor">
         <div class="ewrap">
           <div><h3 class="sidehead">Mannschaften</h3><div class="cgrid1" id="edList"></div></div>
@@ -78,6 +88,8 @@
         <button id="leagueBtn" type="button">Ligamodus</button>
         <button id="cupBtn" type="button">Turnier</button>
         <button id="editorBtn" type="button">Editor</button>
+        <button id="musicBtn" type="button">Musik</button>
+        <button id="keysBtn" type="button" class="desktoponly">Tastenbelegung</button>
         <label class="vol">Lautstärke
           <input type="range" id="vol" min="0" max="100" value="70">
           <span id="volVal">70</span>
@@ -121,7 +133,7 @@
   </section>
 
   <p class="rotatehint">Tipp: Handy quer halten – dann liegt die Steuerung neben dem Spielfeld.</p>
-  <p class="help">
+  <p class="help" id="help">
     Pfeiltasten / WASD: laufen · Leertaste: Schuss (halten = laden) · E: Pass · F: Flanke ·
     G: Grätsche · T: Tackling · Q: Wechsel · I: Anspiel
   </p>
@@ -138,6 +150,8 @@
 <script src="subs.js"></script>
 <script src="cup.js"></script>
 <script src="editor.js"></script>
+<script src="keys.js"></script>
+<script src="music.js"></script>
 <script src="input.js"></script>
 </body>
 </html>

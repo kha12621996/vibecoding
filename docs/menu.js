@@ -129,6 +129,8 @@ function openMenu(title, text) {
   $('editor').classList.add('hidden');
   $('cup').classList.add('hidden');
   $('subs').classList.add('hidden');
+  $('music').classList.add('hidden');
+  $('keys').classList.add('hidden');
   $('overlay').classList.remove('ready');
   $('overlay').classList.remove('compact');
   $('overlay').classList.remove('hidden');

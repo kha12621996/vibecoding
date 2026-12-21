@@ -253,6 +253,7 @@ function startMatch(league = null) {
   state.matchId++;
   state.matchActive = true;   // für die Aufstellung schon hier setzen
   buildLineup();
+  musicKickoff();            // eigene Musik starten, falls so eingestellt
   state.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0;
   state.half = 1; state.timeLeft = HALF_TIME; $('half').textContent = '1. HALBZEIT';
   state.players = makePlayers();

@@ -1,10 +1,5 @@
 // Hallenkick – Tastatur, Touch-Buttons, Start und Initialisierung
-const KEYMAP = {
-  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-  Space: 'shoot', KeyE: 'pass', KeyF: 'cross', KeyG: 'slide', KeyT: 'tackle',
-  KeyQ: 'switch', ShiftLeft: 'switch', ShiftRight: 'switch', KeyI: 'call',
-};
+// Tastenbelegung (KEYMAP: Tastencode → Aktion) kommt aus keys.js und ist im Menü änderbar
 const HELD = new Set(['up', 'down', 'left', 'right', 'shoot']);
 
 function setInput(action, on) {
@@ -20,7 +15,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.matches && e.target.matches('input, textarea, select')) return;
   // Startbild: Enter oder Leertaste öffnet das Hauptmenü
   if (!state.ready && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); readyClicked(); return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') {
+  if (KEYMAP[e.code] === 'pause') {
     if (!e.repeat) togglePause();
     e.preventDefault();
     return;
@@ -33,7 +28,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => {
   const a = KEYMAP[e.code];
-  if (!a) return;
+  if (!a || a === 'pause') return;
   setInput(a, false);
 });
 window.addEventListener('blur', () => {

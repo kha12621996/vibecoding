@@ -264,3 +264,45 @@ html.touch .gbtn{min-height:40px;padding:0 12px}
 /* Editor: Auswechselspieler */
 .edbench-h{margin:8px 0 0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:17px;text-transform:uppercase;color:#FFFFFF}
 .edbench-h small{font-family:Inter,sans-serif;font-style:normal;font-weight:400;font-size:12px;text-transform:none;color:#8A8A98;margin-left:6px}
+
+html.touch .desktoponly{display:none !important}
+/* Tastenbelegung */
+#keys{width:min(620px,94vw)}
+#keys .tbtns,#music .tbtns{position:sticky;bottom:-24px;z-index:1;background:#0B0B0E;padding:10px 0 14px;margin-top:6px}
+.keytable td{padding:4px 6px}
+.keybtn{min-width:120px;min-height:36px;padding:4px 10px;background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:8px;font:600 14px Inter,sans-serif;cursor:pointer}
+.keybtn:hover{border-color:#FF8A00}
+.keybtn.on{border-color:#FF8A00;color:#FF8A00;box-shadow:0 0 0 1px #FF8A00 inset;animation:clickblink 1.2s ease-in-out infinite}
+.keybtn:focus-visible{outline:2px solid #FF8A00;outline-offset:2px}
+#keys .lnote,#music .lnote{text-align:left;margin-top:8px}
+#keysStatus.ok,#musicStatus.ok{color:#5BE37D}
+#keysStatus.err,#musicStatus.err{color:#FF5C5C}
+/* Musik (Jukebox) */
+#music{width:min(880px,94vw)}
+.mwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;text-align:left}
+.mplayer{background:#15151B;border:1px solid #2A2A33;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mnow{font:600 16px Inter,sans-serif;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mplayer input[type=range]{width:100%;accent-color:#FF2D95}
+.mtime{font-size:13px;color:#8A8A98;font-variant-numeric:tabular-nums}
+.mctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.mctl button{min-height:44px;background:#15151B;color:#F5F5F5;border:1px solid #2A2A33;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;cursor:pointer}
+.mctl .mplay{background:linear-gradient(90deg,#FF2D95,#FF8A00);color:#0B0B0E;border:0}
+.mctl button:disabled{opacity:.4;cursor:not-allowed}
+.mopts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mcheck{display:flex;align-items:center;gap:10px;font-size:15px;color:#F5F5F5;cursor:pointer}
+.mcheck input{width:20px;height:20px;accent-color:#FF2D95}
+.mopts .vol{margin-top:4px}
+.maddbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;margin-bottom:10px;border:1px dashed #3A3A46;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;color:#F5F5F5;cursor:pointer;position:relative}
+.maddbtn:hover,.maddbtn:focus-within{border-color:#FF8A00}
+.maddbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 36px 36px 36px;gap:4px;align-items:stretch}
+.mtitle{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px;padding:4px 10px;background:#15151B;border:1px solid #2A2A33;border-radius:8px;color:#F5F5F5;font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.mrow.on .mtitle{border-color:#FF8A00;box-shadow:0 0 0 1px #FF8A00 inset;background:#1F1A1C}
+.mnum{color:#FF8A00;font-weight:600}
+.mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdur{color:#8A8A98;font-size:12px;font-variant-numeric:tabular-nums}
+.micon{background:#15151B;border:1px solid #2A2A33;border-radius:8px;color:#B8B8C4;font-size:13px;cursor:pointer;padding:0}
+.micon:disabled{opacity:.3;cursor:not-allowed}
+.micon:hover:not(:disabled){border-color:#FF8A00;color:#FFFFFF}
+@media (max-width:640px){.mwrap{grid-template-columns:1fr}}
