@@ -19,7 +19,7 @@ function edLoad(id) {
   if (id === NEW_ID) {
     const used = new Set(CLUBS.map((c) => c.color.toUpperCase()));
     edDraft = { name: '', color: PALETTE.find((c) => !used.has(c)) || PALETTE[0], players: ['', '', '', '', ''], genders: MALE5(),
-      bench: ['', '', ''], benchGenders: ['m', 'm', 'm'] };
+      skins: defaultSkins(), bench: ['', '', ''], benchGenders: ['m', 'm', 'm'], benchSkins: DEFAULT_BENCH_SKINS.slice() };
   } else {
     const c = clubById(id);
     edDraft = { name: c.name, color: c.color, players: c.players.slice(0, 5), genders: (c.genders || MALE5()).slice(0, 5) };
@@ -29,6 +29,8 @@ function edLoad(id) {
     edDraft.benchGenders = (c.benchGenders || []).slice(0, edDraft.bench.length);
     while (edDraft.benchGenders.length < edDraft.bench.length) edDraft.benchGenders.push('m');
     while (edDraft.bench.length < 3) { edDraft.bench.push(''); edDraft.benchGenders.push('m'); }
+    edDraft.skins = [0, 1, 2, 3, 4].map((i) => skinIdx((c.skins || [])[i], DEFAULT_SKINS[i]));
+    edDraft.benchSkins = [0, 1, 2].map((i) => skinIdx((c.benchSkins || [])[i], DEFAULT_BENCH_SKINS[i]));
   }
 }
 
@@ -102,11 +104,12 @@ function edField(label, value, max, onInput) {
   return wrap;
 }
 
-// Spielerfeld: Name plus Umschalter, ob die Figur männlich oder weiblich ist.
+// Spielerfeld: Name, Umschalter männlich/weiblich und darunter die Hautfarbe der Figur.
 // kind 'p' = Startfünf (i 0–4, 0 = Torwart), 'b' = Auswechselspieler (i 0–2, optional)
 function edPlayerField(i, kind = 'p') {
   const names = kind === 'b' ? edDraft.bench : edDraft.players;
   const gens = kind === 'b' ? edDraft.benchGenders : edDraft.genders;
+  const skins = kind === 'b' ? edDraft.benchSkins : edDraft.skins;
   const label = kind === 'b'
     ? (g) => (g === 'f' ? 'Auswechselspielerin ' : 'Auswechselspieler ') + (i + 1)
     : (g) => (i === 0 ? (g === 'f' ? 'Torhüterin' : 'Torwart') : (g === 'f' ? 'Feldspielerin ' : 'Feldspieler ') + (i + 1));
@@ -142,7 +145,30 @@ function edPlayerField(i, kind = 'p') {
     seg.append(b);
   });
   row.append(inp, seg);
-  wrap.append(cap, row);
+  // Hautfarbe: vier Farbfelder
+  const sk = el('div', 'skinrow');
+  sk.setAttribute('role', 'group');
+  sk.setAttribute('aria-label', 'Hautfarbe');
+  sk.append(el('span', 'skinlbl', 'Hautfarbe'));
+  SKIN_TONES.forEach((tone, k) => {
+    const b = mk('button', 'skin' + (skins[i] === k ? ' on' : ''));
+    b.type = 'button';
+    b.style.setProperty('--c', tone.c);
+    b.title = tone.n;
+    b.setAttribute('aria-label', 'Hautfarbe ' + tone.n);
+    b.setAttribute('aria-pressed', skins[i] === k ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      if (skins[i] === k) return;
+      skins[i] = k;
+      sk.querySelectorAll('.skin').forEach((x, j) => {
+        x.classList.toggle('on', j === k);
+        x.setAttribute('aria-pressed', j === k ? 'true' : 'false');
+      });
+      edMarkDirty();
+    });
+    sk.append(b);
+  });
+  wrap.append(cap, row, sk);
   return wrap;
 }
 
@@ -216,12 +242,13 @@ function edSave() {
   const genders = edDraft.genders.map((g) => (g === 'f' ? 'f' : 'm'));
   const players = edDraft.players.map((p, i) => p.trim().replace(/\s+/g, ' ') || (genders[i] === 'f' ? DEFAULT_PLAYERS_F : DEFAULT_PLAYERS)[i]);
   // Bank: nur ausgefüllte Felder, Reihenfolge bleibt
-  const bench = [], benchGenders = [];
+  const bench = [], benchGenders = [], benchSkins = [];
   edDraft.bench.forEach((n, i) => {
     const v = n.trim().replace(/\s+/g, ' ');
-    if (v) { bench.push(v); benchGenders.push(edDraft.benchGenders[i] === 'f' ? 'f' : 'm'); }
+    if (v) { bench.push(v); benchGenders.push(edDraft.benchGenders[i] === 'f' ? 'f' : 'm'); benchSkins.push(skinIdx(edDraft.benchSkins[i], DEFAULT_BENCH_SKINS[i])); }
   });
-  const data = { name, color, players, genders, bench, benchGenders };
+  const skins = edDraft.skins.map((v, i) => skinIdx(v, DEFAULT_SKINS[i]));
+  const data = { name, color, players, genders, skins, bench, benchGenders, benchSkins };
 
   let id = edSel;
   if (id === NEW_ID) {
@@ -229,7 +256,7 @@ function edSave() {
     clubStore.custom.push({ id, ...data });
   } else if (isDefaultClub(id)) {
     const d = DEFAULT_CLUBS.find((c) => c.id === id);
-    const same = d.name === name && d.color.toUpperCase() === color && d.players.every((p, i) => p === players[i]) && genders.every((g) => g === 'm') && bench.length === 0;
+    const same = d.name === name && d.color.toUpperCase() === color && d.players.every((p, i) => p === players[i]) && genders.every((g) => g === 'm') && bench.length === 0 && skins.every((v, i) => v === DEFAULT_SKINS[i]);
     if (same) delete clubStore.edits[id];
     else clubStore.edits[id] = data;
   } else {

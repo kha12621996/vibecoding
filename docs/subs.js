@@ -16,12 +16,15 @@ function buildLineup() {
     const bench = ((N.bench && N.bench[t]) || []).filter(Boolean).slice(0, MAX_BENCH);
     const bg = ((N.benchGenders && N.benchGenders[t]) || []).slice(0, bench.length);
     while (bg.length < bench.length) bg.push('m');
-    return { roster: players.concat(bench), genders: g.concat(bg) };
+    const sk = [0, 1, 2, 3, 4].map((i) => skinIdx(((N.skins && N.skins[t]) || [])[i], DEFAULT_SKINS[i]));
+    const bs = bench.map((_, i) => skinIdx(((N.benchSkins && N.benchSkins[t]) || [])[i], DEFAULT_BENCH_SKINS[i]));
+    return { roster: players.concat(bench), genders: g.concat(bg), skins: sk.concat(bs) };
   };
   const a = team(0), b = team(1);
   state.lineup = {
     roster: [a.roster, b.roster],          // Index 0–4: Startelf, ab 5: Bank
     genders: [a.genders, b.genders],
+    skins: [a.skins, b.skins],
     onField: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]], // Platz → Kaderindex
     stamina: [a.roster.map(() => 1), b.roster.map(() => 1)],
     pending: [],                           // Wechsel-Meldungen fürs Weiterspielen

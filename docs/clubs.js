@@ -36,9 +36,11 @@ function rebuildClubs() {
     const e = clubStore.edits[c.id];
     const src = e || c;
     return { id: c.id, name: src.name, color: src.color, players: src.players.slice(), genders: (src.genders || MALE5()).slice(),
-      bench: (src.bench || []).slice(), benchGenders: (src.benchGenders || []).slice() };
+      skins: (src.skins || defaultSkins()).slice(),
+      bench: (src.bench || []).slice(), benchGenders: (src.benchGenders || []).slice(), benchSkins: (src.benchSkins || []).slice() };
   }).concat(clubStore.custom.map((c) => ({ ...c, players: c.players.slice(), genders: (c.genders || MALE5()).slice(),
-    bench: (c.bench || []).slice(), benchGenders: (c.benchGenders || []).slice() })));
+    skins: (c.skins || defaultSkins()).slice(),
+    bench: (c.bench || []).slice(), benchGenders: (c.benchGenders || []).slice(), benchSkins: (c.benchSkins || []).slice() })));
   CLUBS.splice(0, CLUBS.length, ...list);
 }
 
@@ -92,6 +94,10 @@ function applyClub(N, t, id) {
   if (!Array.isArray(N.benchGenders)) N.benchGenders = [[], []];
   N.bench[t] = (c.bench || []).slice();
   N.benchGenders[t] = (c.benchGenders || []).slice();
+  if (!Array.isArray(N.skins)) N.skins = [defaultSkins(), defaultSkins()];
+  if (!Array.isArray(N.benchSkins)) N.benchSkins = [[], []];
+  N.skins[t] = (c.skins || defaultSkins()).slice();
+  N.benchSkins[t] = (c.benchSkins || []).slice();
   N.colors[t] = c.color;
   N.club[t] = c.id;
 }

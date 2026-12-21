@@ -2,12 +2,21 @@
 const DEFAULT_TEAMS = ['Heim', 'Auswärts'];
 const DEFAULT_PLAYERS = ['Torwart', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5'];
 const DEFAULT_PLAYERS_F = ['Torhüterin', 'Spielerin 2', 'Spielerin 3', 'Spielerin 4', 'Spielerin 5'];
-const MALE5 = () => ['m', 'm', 'm', 'm', 'm'];   // Figur je Spieler: 'm' = männlich, 'f' = weiblich
+const MALE5 = () => ['m', 'm', 'm', 'm', 'm'];
+// Hauttöne der Figuren (Index wird je Spieler gespeichert). Ohne Auswahl wie bisher nach Position.
+const SKIN_TONES = [
+  { c: '#FFDBAC', n: 'Hell' }, { c: '#F1C27D', n: 'Mittelhell' }, { c: '#C68642', n: 'Mittel' }, { c: '#8D5524', n: 'Dunkel' },
+];
+const DEFAULT_SKINS = [1, 1, 2, 3, 0];
+const DEFAULT_BENCH_SKINS = [1, 2, 0];
+const defaultSkins = () => DEFAULT_SKINS.slice();
+function skinIdx(v, fallback) { return Number.isInteger(v) && v >= 0 && v < SKIN_TONES.length ? v : fallback; }   // Figur je Spieler: 'm' = männlich, 'f' = weiblich
 
 function loadNames() {
   const fallback = {
     teams: DEFAULT_TEAMS.slice(), players: [DEFAULT_PLAYERS.slice(), DEFAULT_PLAYERS.slice()],
-    genders: [MALE5(), MALE5()], bench: [[], []], benchGenders: [[], []], club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
+    genders: [MALE5(), MALE5()], skins: [defaultSkins(), defaultSkins()], bench: [[], []], benchGenders: [[], []], benchSkins: [[], []],
+    club: ['', ''], colors: ['#FF2D95', '#2BA8FF'],
   };
   try {
     const s = JSON.parse(localStorage.getItem('hallenkick-names'));
@@ -17,6 +26,8 @@ function loadNames() {
       s.colors = Array.isArray(s.colors) ? s.colors : ['#FF2D95', '#2BA8FF'];
       s.genders = Array.isArray(s.genders) ? s.genders : [MALE5(), MALE5()];
       s.bench = Array.isArray(s.bench) ? s.bench : [[], []];
+      s.skins = Array.isArray(s.skins) ? s.skins : [defaultSkins(), defaultSkins()];
+      s.benchSkins = Array.isArray(s.benchSkins) ? s.benchSkins : [[], []];
       s.benchGenders = Array.isArray(s.benchGenders) ? s.benchGenders : [[], []];
       return s;
     }
@@ -79,6 +90,15 @@ function readableColor(hex) {
   if (lum >= 0.1) return hex;
   const t = lum < 0.05 ? 0.6 : 0.45; // Anteil Weiß
   return '#' + rgb.map((v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+// Hautfarbe eines Spielers in der laufenden Partie (nach Wechseln aus der Aufstellung)
+function playerSkin(p) {
+  const r = lineupIdx(p);
+  let v;
+  if (r >= 0 && state.lineup.skins) v = state.lineup.skins[p.team][r];
+  else { const s = curNames().skins; v = s && s[p.team] ? s[p.team][p.idx] : undefined; }
+  return SKIN_TONES[skinIdx(v, DEFAULT_SKINS[p.idx])].c;
 }
 
 // Figur eines Spielers in der laufenden Partie: 'm' oder 'f'

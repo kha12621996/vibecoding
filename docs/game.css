@@ -310,3 +310,11 @@ html.touch .desktoponly{display:none !important}
 /* Liga/Turnier: eigene Mannschaft gut sichtbar */
 .myteam{margin:0 0 8px !important;font-size:15px !important}
 .myteam strong{color:#FFFFFF;border-left:5px solid var(--c);padding-left:8px;margin-left:4px;font-weight:600}
+
+/* Editor: Hautfarbe der Figur */
+.skinrow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.skinlbl{font-size:12px;color:#8A8A98;margin-right:2px}
+.skin{width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #2A2A33;padding:0;cursor:pointer}
+.skin.on{border-color:#FFFFFF;box-shadow:0 0 0 2px #FF8A00}
+.skin:focus-visible{outline:2px solid #FF8A00;outline-offset:2px}
+html.touch .skin{width:30px;height:30px}

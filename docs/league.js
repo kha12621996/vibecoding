@@ -128,6 +128,8 @@ function setMatchNames(myId, oppId) {
     genders: [(me.genders || MALE5()).slice(), (opp.genders || MALE5()).slice()],
     bench: [(me.bench || []).slice(), (opp.bench || []).slice()],
     benchGenders: [(me.benchGenders || []).slice(), (opp.benchGenders || []).slice()],
+    skins: [(me.skins || defaultSkins()).slice(), (opp.skins || defaultSkins()).slice()],
+    benchSkins: [(me.benchSkins || []).slice(), (opp.benchSkins || []).slice()],
     colors: [me.color, opp.color],
     club: [me.id, opp.id],
   };

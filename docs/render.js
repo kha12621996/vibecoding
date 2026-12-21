@@ -148,7 +148,7 @@ function line(x1, y1, x2, y2, w, color) {
 
 function drawSprite(p, t, moving) {
   const k = kitColors(p);
-  const skin = SKINS[p.idx % SKINS.length];
+  const skin = playerSkin(p);
   const hair = HAIRS[(p.idx + p.team) % HAIRS.length];
   const phase = moving ? t * 13 + p.idx : 0;
   const step = moving ? Math.sin(phase) * 4 : 0;
@@ -223,11 +223,11 @@ function drawPlayer(p, isControl, t) {
     ctx.strokeStyle = '#0B0B0E'; ctx.lineWidth = 1.2;
     ctx.fillStyle = k.shirt; ctx.beginPath(); ctx.rect(-6, -6, 16, 12); ctx.fill(); ctx.stroke();
     ctx.fillStyle = k.shorts; ctx.beginPath(); ctx.rect(-14, -5, 9, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = SKINS[p.idx % SKINS.length];
+    ctx.fillStyle = playerSkin(p);
     if (playerGender(p) === 'f') { // Haare wehen bei der Grätsche nach hinten
       ctx.fillStyle = HAIRS[(p.idx + p.team) % HAIRS.length];
       ctx.beginPath(); ctx.ellipse(8.5, 0, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = SKINS[p.idx % SKINS.length];
+      ctx.fillStyle = playerSkin(p);
     }
     ctx.beginPath(); ctx.arc(13, 0, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     line(-14, -2, -22, -4, 4, k.socks);
