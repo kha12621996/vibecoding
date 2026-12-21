@@ -1,6 +1,8 @@
 // Hallenkick – Service Worker: speichert alle Spieldateien, damit das Spiel offline läuft.
 // Bei einer neuen Version CACHE hochzählen, dann werden die Dateien neu geladen.
-const CACHE = 'hallenkick-v15';
+// Die App sucht bei jedem Start und beim Zurückkehren nach einer neuen Version und lädt
+// sich dann einmal neu (input.js), außer während einer laufenden Partie.
+const CACHE = 'hallenkick-v16';
 const FILES = [
   './', './index.html', './game.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cover.webp',
   './engine.js', './update.js', './ai.js', './render.js', './names.js', './clubs.js',
@@ -8,7 +10,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' holt die Dateien direkt vom Server, nicht aus dem HTTP-Cache des Browsers
+  // (GitHub Pages lässt Dateien bis zu 10 Minuten zwischenspeichern – sonst käme ein halbes Update an).
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

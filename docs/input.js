@@ -91,8 +91,26 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Als App installierbar und offline spielbar (nur über https, nicht als lokale Datei)
+// Updates: Bei jedem Start und beim Zurückkehren in die App wird nach einer neuen Version gesucht.
+// Übernimmt eine neue Version die Seite, lädt das Spiel einmal neu – während einer laufenden
+// Partie erst danach, damit kein Spiel abgebrochen wird.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* z. B. in eingebetteten Ansichten nicht erlaubt */ }
+  try {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    const reloadWhenIdle = () => {
+      if (reloading) return;
+      if (state.matchActive && !state.matchOver) { setTimeout(reloadWhenIdle, 3000); return; }
+      reloading = true;
+      location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reloadWhenIdle(); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      const check = () => { reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      window.addEventListener('online', check);
+    }).catch(() => {});
+  } catch (e) { /* z. B. in eingebetteten Ansichten nicht erlaubt */ }
 }
 
 // Touch-Buttons (gleiche Aktionen wie Tastatur)
