@@ -51,7 +51,7 @@ function aiPlayer(p, dt) {
     if (hasBall && state.players[b.owner] === p) {
       p.face = awayDir(p) > 0 ? 0 : Math.PI; // Ball vor dem Torwart, nicht im eigenen Tor
       passOrClear(p);
-    } else if (!hasBall && !ballOverLine() && dist(p.x, p.y, b.x, b.y) < 26 && b.z < 6 && p.cool <= 0) { // Reichweite des Torwarts; hinter der Linie ist es schon ein Tor
+    } else if (!hasBall && !ballOverLine() && dist(p.x, p.y, b.x, b.y) < 29 && b.z < 6 && p.cool <= 0) { // Reichweite des Torwarts; hinter der Linie ist es schon ein Tor
       if (!keeperSaves(p)) return;
       b.owner = state.players.indexOf(p); b.vx = 0; b.vy = 0;
       touch(p);
@@ -187,8 +187,8 @@ function keeperSaves(p) {
   if (sp <= 450) return true;
   if (b.saveTry === p.team) return false;
   b.saveTry = p.team;
-  const base = 0.58 + (gkSpeed(p) - 170) / 110 * 0.3;           // 0,58 (schwach) bis 0,88 (stark)
-  const chance = Math.min(0.9, Math.max(0.25, base - (sp - 450) / 2600));
+  const base = 0.68 + (gkSpeed(p) - 170) / 110 * 0.26;          // 0,68 (schwach) bis 0,94 (stark)
+  const chance = Math.min(0.93, Math.max(0.33, base - (sp - 450) / 3400));
   if (Math.random() > chance) return false;                    // verpasst
   if (sp > 800 && Math.random() < 0.5) {                        // abgewehrt
     const away = awayDir(p);
