@@ -22,9 +22,37 @@ function scoreGoal(team) {
 // Werte der eigenen Mannschaft ohne eigene Stufe (wie bisher)
 const LEGACY = { speed: 1, think: [0.7, 1.3], shoot: 0.6, aim: 60, err: 0, gk: 230 };
 
-// Spielerprofil: CPU-Mannschaft nach Schwierigkeit im Hauptmenü, eigene Mannschaft mit Grundwerten
+// Spielerprofil: CPU-Mannschaft nach Schwierigkeit im Hauptmenü.
+// Eigene KI-Mitspieler laufen und halten (Torwart) wie bisher mit den Grundwerten, schließen aber
+// mindestens so gut ab wie die CPU der gewählten Stufe – sonst würden ihre Schüsse gegen die
+// stärkeren Torhüter höherer Stufen immer schlechter.
+const ownProfiles = {};
 function profile(p) {
-  return p.team === 1 ? DIFFS[DIFF] : LEGACY;
+  if (p.team === 1) return DIFFS[DIFF];
+  if (!ownProfiles[DIFF]) {
+    const d = DIFFS[DIFF];
+    ownProfiles[DIFF] = {
+      ...LEGACY,
+      shoot: Math.max(LEGACY.shoot, d.shoot),
+      aim: Math.min(LEGACY.aim, d.aim),
+    };
+  }
+  return ownProfiles[DIFF];
+}
+
+// Abschluss der eigenen KI-Mitspieler: zielt ins Eck, das weiter vom Torwart entfernt ist (steht er mittig, an den langen
+// Pfosten). Streuung und Schusshärte hängen vom Können ab (aim: kleine Zahl = präzise).
+function aiShoot(p) {
+  const gx = attackX(p.team);
+  const keeper = state.players.find((q) => q.team !== p.team && q.gk);
+  const pr = profile(p);
+  const off = keeper ? keeper.y - H / 2 : 0;
+  const top = Math.abs(off) > 6 ? off > 0 : p.y > H / 2;
+  const ty = (top ? GOAL_TOP + 15 : GOAL_BOT - 15) + (Math.random() - 0.5) * pr.aim;
+  const ang = Math.atan2(ty - p.y, gx - p.x);
+  const q = 1 - Math.min(1, pr.aim / 140);          // 0 = ungenau … 1 = präzise
+  kick(p, Math.cos(ang), Math.sin(ang), 620 + q * 280 + Math.random() * 200);
+  popup('SCHUSS', teamColor(p.team));
 }
 function spd(p) { return profile(p).speed * staminaFactor(p); } // müde Spieler sind langsamer
 function gkSpeed(p) { return profile(p).gk; }
@@ -65,9 +93,13 @@ function aiPlayer(p, dt) {
       p.aiT = think(p);
       const gx = attackX(p.team);
       if (Math.abs(gx - p.x) < 260 && Math.random() < shootChance(p)) {
-        const ang = Math.atan2(H / 2 - p.y + (Math.random() - 0.5) * aimNoise(p), gx - p.x);
-        kick(p, Math.cos(ang), Math.sin(ang), 560 + Math.random() * 300);
-        popup('SCHUSS', teamColor(p.team));
+        if (p.team === 0) aiShoot(p); // eigene Mitspieler: gezielter Abschluss ins freie Eck
+        else {
+          // CPU: bisheriger Abschluss (Schwierigkeitsstufen sind darauf abgestimmt)
+          const ang = Math.atan2(H / 2 - p.y + (Math.random() - 0.5) * aimNoise(p), gx - p.x);
+          kick(p, Math.cos(ang), Math.sin(ang), 560 + Math.random() * 300);
+          popup('SCHUSS', teamColor(p.team));
+        }
         return;
       }
       // Anspiel auf den besten freien Mitspieler statt zufällig
