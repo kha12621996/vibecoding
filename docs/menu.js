@@ -113,6 +113,7 @@ function sfx(name) {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.25), i * 120));
       break;
     case 'tackle': tone(120, 0.15, 'sawtooth', 0.25, -60); break;
+    case 'post': tone(1250, 0.18, 'triangle', 0.25, -500); tone(620, 0.12, 'square', 0.12); break; // Pfosten-Klang
   }
 }
 

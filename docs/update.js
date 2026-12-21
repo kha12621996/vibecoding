@@ -162,6 +162,34 @@ function integratePlayer(p, dt) {
   if (p.slide <= 0) { p.vx *= 0.82; p.vy *= 0.82; }
 }
 
+// Liegt der Ball (Mittelpunkt) hinter einer Torlinie zwischen den Pfosten? Dann darf ihn niemand mehr greifen.
+function ballOverLine() {
+  const b = state.ball;
+  return (b.x <= FL || b.x >= FR) && b.y > GOAL_TOP && b.y < GOAL_BOT;
+}
+
+// Torlinien-Regel: Ein Tor zählt, sobald der Ball die weiße Torlinie zwischen den Pfosten überquert.
+// Geprüft wird die ganze Strecke dieses Bildes (px/py → aktuelle Position), damit auch harte
+// Schrägschüsse ins Eck zählen, die am Ende des Bildes schon wieder außerhalb der Torhöhe wären.
+function checkGoalLine(px, py) {
+  const b = state.ball;
+  for (const [line, dir] of [[FL, -1], [FR, 1]]) {
+    const over = dir < 0 ? b.x <= line : b.x >= line;
+    if (!over) continue;
+    const before = dir < 0 ? px > line : px < line;
+    const y = before ? py + (b.y - py) * ((px - line) / (px - b.x)) : b.y; // Höhe beim Überqueren
+    if (y > GOAL_TOP && y < GOAL_BOT) {
+      // Ball zappelt im Netz
+      b.x = line + dir * 12;
+      b.y = Math.min(GOAL_BOT - R_B, Math.max(GOAL_TOP + R_B, y));
+      b.vx = 0; b.vy = 0; b.z = 0; b.vz = 0;
+      scoreGoal(attackX(0) === line ? 0 : 1); // Tor für das Team, das auf dieses Tor angreift
+      return true;
+    }
+  }
+  return false;
+}
+
 function updateBall(dt) {
   const b = state.ball;
   slideTackles();
@@ -175,6 +203,7 @@ function updateBall(dt) {
     state.players.forEach((p, i) => {
       if (b.owner >= 0 || p.cool > 0 || b.z > 4) return;
       if (dist(p.x, p.y, b.x, b.y) < 18) {
+        if (ballOverLine()) return; // hinter der Torlinie: schon Tor, nicht mehr annehmbar
         if (p.gk && b.vx * b.vx + b.vy * b.vy > 450 * 450) return; // harte Schüsse: keeperSaves() in ai.js
         b.owner = i; b.vx *= 0.3; b.vy *= 0.3; b.fire = false;
         touch(p);
@@ -187,6 +216,7 @@ function updateBall(dt) {
     b.vz -= G_ACC * dt; b.z += b.vz * dt;
     if (b.z <= 0) { b.z = 0; b.vz = -b.vz * 0.35; if (b.vz < 40) b.vz = 0; }
   }
+  const px = b.x, py = b.y;
   b.x += b.vx * dt; b.y += b.vy * dt;
   const fric = Math.pow(b.z > 0 ? 0.997 : 0.985, dt * 60);
   b.vx *= fric; b.vy *= fric;
@@ -194,13 +224,17 @@ function updateBall(dt) {
   // Banden (Halle): oben/unten immer, links/rechts außer Tor-Öffnung
   if (b.y < FT + R_B) { b.y = FT + R_B; b.vy = Math.abs(b.vy) * 0.8; }
   if (b.y > FB - R_B) { b.y = FB - R_B; b.vy = -Math.abs(b.vy) * 0.8; }
+  // Tor? (vor den Banden prüfen, sonst würde ein Ball ins Eck an der Bande abprallen)
+  if (checkGoalLine(px, py)) return;
+  // Banden links/rechts neben dem Tor; knapp neben dem Tor ist das der Pfosten
   const inGoalY = b.y > GOAL_TOP && b.y < GOAL_BOT;
-  if (b.x < FL + R_B && !inGoalY) { b.x = FL + R_B; b.vx = Math.abs(b.vx) * 0.8; }
-  if (b.x > FR - R_B && !inGoalY) { b.x = FR - R_B; b.vx = -Math.abs(b.vx) * 0.8; }
-  // Tor?
-  // Wer ein Tor erzielt, hängt von der aktuellen Halbzeit ab: das Team, das auf dieses Tor angreift
-  if (b.x < FL - 2 && inGoalY) scoreGoal(attackX(0) === FL ? 0 : 1);
-  if (b.x > FR + 2 && inGoalY) scoreGoal(attackX(0) === FR ? 0 : 1);
+  const sideHit = (b.x < FL + R_B || b.x > FR - R_B) && !inGoalY;
+  if (sideHit) {
+    const nearPost = Math.min(Math.abs(b.y - GOAL_TOP), Math.abs(b.y - GOAL_BOT)) < R_B + 3;
+    if (nearPost && Math.abs(b.vx) > 250) { popup('PFOSTEN!', '#FFFFFF'); sfx('post'); }
+    if (b.x < FL + R_B) { b.x = FL + R_B; b.vx = Math.abs(b.vx) * 0.8; }
+    else { b.x = FR - R_B; b.vx = -Math.abs(b.vx) * 0.8; }
+  }
   // Schleppe
   if (Math.hypot(b.vx, b.vy) > 300) state.trail.push({ x: b.x, y: b.y, t: 0, fire: !!b.fire });
 }

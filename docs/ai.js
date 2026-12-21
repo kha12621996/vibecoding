@@ -51,7 +51,7 @@ function aiPlayer(p, dt) {
     if (hasBall && state.players[b.owner] === p) {
       p.face = awayDir(p) > 0 ? 0 : Math.PI; // Ball vor dem Torwart, nicht im eigenen Tor
       passOrClear(p);
-    } else if (!hasBall && dist(p.x, p.y, b.x, b.y) < 26 && b.z < 6 && p.cool <= 0) { // Reichweite des Torwarts
+    } else if (!hasBall && !ballOverLine() && dist(p.x, p.y, b.x, b.y) < 26 && b.z < 6 && p.cool <= 0) { // Reichweite des Torwarts; hinter der Linie ist es schon ein Tor
       if (!keeperSaves(p)) return;
       b.owner = state.players.indexOf(p); b.vx = 0; b.vy = 0;
       touch(p);
