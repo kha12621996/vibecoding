@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hallenkick</title>
+<meta name="theme-color" content="#0B0B0E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hallenkick">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  // Touch-Gerät (Handy/Tablet) früh erkennen, damit das passende Layout sofort greift
+  if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.documentElement.classList.add('touch');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body style="background:#0B0B0E;color:#F5F5F5;margin:0">
+<main class="wrap">
+  <header class="scoreboard">
+    <div class="team t0"><span class="tname" id="tn0">Home</span><span class="score" id="s0">0</span></div>
+    <div class="clock">
+      <span class="half" id="half">1. HALBZEIT</span>
+      <span class="time" id="time">01:30</span>
+    </div>
+    <div class="team t1"><span class="score" id="s1">0</span><span class="tname" id="tn1">Away</span></div>
+  </header>
+
+  <div class="stage">
+    <canvas id="pitch"></canvas>
+    <div class="power" id="power"><div class="fill" id="powerFill"></div></div>
+    <button class="menubtn" id="menuBtn" type="button">☰ Menü</button>
+    <div class="overlay intro" id="overlay" style="background:#0B0B0E">
+      <img class="cover" id="cover" src="cover.webp" alt="Hallenkick – 5 gegen 5 in der Halle. Liga, Turnier, Editor. Antippen oder klicken zum Starten.">
+      <section class="credits" id="credits" aria-label="Abspann">
+        <div class="crollwrap" id="crollwrap">
+          <div class="croll" id="croll">
+            <p class="ceyebrow">Hallenkick</p>
+            <h2 class="ctitle">Abspann</h2>
+            <p>Als im Hochfrühling des Jahres 2026 das Hallenmaster stattfand, übertraf die Resonanz unter den Teilnehmern und Zuschauern sämtliche Erwartungen.</p>
+            <p>Zwei Tage lang stand das Turnier im Mittelpunkt der medialen Aufmerksamkeit. Was einst nur als Gerücht durch die Flure wanderte, wurde schließlich Wirklichkeit. Kaum jemand hatte es für möglich gehalten.</p>
+            <p>Mit dem Hallenmaster 2026 begann eine neue Zeitrechnung.</p>
+            <p>Die Ereignisse des Turniers hinterließen tiefgreifende Spuren bei den Teilnehmern und erschütterten die bisherigen Machtverhältnisse. Ein Machtvakuum entstand, das den Weg für eine neue Generation von Spielern ebnete.</p>
+            <p>Einigen gelang der entscheidende Durchbruch. Aus einst unbekannten Herausforderern wurden gefeierte Weltklassesportler.</p>
+            <p>Wo einst Niederlagen, Enttäuschungen und gescheiterte Teilnahmen an Tischkickerturnieren ihre Geschichten bestimmten, wurden neue Sterne am Sporthimmel geboren.</p>
+            <p>Doch nicht für jeden endete das Turnier mit Ruhm und Ehre.</p>
+            <p>In jenen Spielern, die auf tragische Weise das Finale verloren oder frühzeitig aus dem Turnier ausschieden, wuchs der unbändige Wille, im kommenden Jahr zurückzukehren und den begehrten Titel zu erringen.</p>
+            <p>Während die Sieger ihren Triumph feierten, begannen die Besiegten bereits, sich auf ihre Rückkehr vorzubereiten.</p>
+            <p>Die Geschichte des Hallenmasters war noch lange nicht zu Ende.</p>
+            <p class="cfinal">Ein Kapitel ging zu Ende.</p>
+            <p class="cfinal">Eine neue Ära hatte begonnen.</p>
+          </div>
+        </div>
+        <button class="cskip" id="creditsSkip" type="button">Überspringen ›</button>
+      </section>
+      <h1 id="ovTitle">HALLENKICK</h1>
+      <p id="ovText">5 gegen 5 in der Halle. Klicke, um das Spiel bereitzumachen.</p>
+      <p id="clickHint" class="clickhint">▶ Mit Mausklick starten</p>
+      <div class="teams hidden" id="parties">
+        <div class="tcols">
+          <div><h3 class="sidehead">Deine Mannschaft</h3><div class="cgrid1" id="partyHome"></div></div>
+          <div><h3 class="sidehead">Gegner</h3><div class="cgrid1" id="partyAway"></div></div>
+        </div>
+        <div class="tbtns">
+          <button id="partyBack" type="button">Zurück ins Menü</button>
+          <button id="partyOk" type="button">Bestätigen</button>
+        </div>
+      </div>
+      <div class="teams hidden" id="league">
+        <div id="leagueBody"></div>
+        <div class="tbtns" id="leagueBtns"></div>
+      </div>
+      <div class="teams hidden" id="cup">
+        <div id="cupBody"></div>
+        <div class="tbtns" id="cupBtns"></div>
+      </div>
+      <div class="teams hidden" id="subs">
+        <div id="subsBody"></div>
+        <p class="lnote" id="subsStatus" role="status"></p>
+        <div class="tbtns" id="subsBtns"></div>
+      </div>
+      <div class="teams hidden" id="music">
+        <div id="musicBody"></div>
+        <p class="lnote" id="musicStatus" role="status"></p>
+        <div class="tbtns" id="musicBtns"></div>
+      </div>
+      <div class="teams hidden" id="keys">
+        <div id="keysBody"></div>
+        <p class="lnote" id="keysStatus" role="status"></p>
+        <div class="tbtns" id="keysBtns"></div>
+      </div>
+      <div class="teams hidden" id="install">
+        <div id="installBody"></div>
+        <div class="tbtns" id="installBtns"></div>
+      </div>
+      <div class="teams hidden" id="editor">
+        <div class="ewrap">
+          <div><h3 class="sidehead">Mannschaften</h3><div class="cgrid1" id="edList"></div></div>
+          <div id="edForm"></div>
+        </div>
+        <p class="lnote" id="edStatus" role="status"></p>
+        <div class="tbtns" id="edBtns"></div>
+      </div>
+      <div class="menu hidden" id="menu">
+        <button id="resumeBtn" type="button" disabled>Spiel fortsetzen</button>
+        <button id="startBtn" type="button">Anpfiff</button>
+        <button id="quitBtn" type="button" class="hidden">Spiel beenden</button>
+        <button id="subBtn" type="button" class="hidden">Auswechseln</button>
+        <button id="fsBtn" type="button" class="touchonly">Vollbild</button>
+        <button id="partyBtn" type="button">Partie wählen</button>
+        <button id="leagueBtn" type="button">Ligamodus</button>
+        <button id="cupBtn" type="button">Turnier</button>
+        <button id="editorBtn" type="button">Editor</button>
+        <button id="musicBtn" type="button">Musik</button>
+        <button id="keysBtn" type="button" class="desktoponly">Tastenbelegung</button>
+        <button id="installBtn" type="button" class="hidden">Als App installieren</button>
+        <label class="vol">Lautstärke
+          <input type="range" id="vol" min="0" max="100" value="70">
+          <span id="volVal">70</span>
+        </label>
+        <label class="vol">Spielzeit pro Halbzeit
+          <select id="duration">
+            <option value="60">1 Min.</option>
+            <option value="90" selected>1:30 Min.</option>
+            <option value="180">3 Min.</option>
+            <option value="300">5 Min.</option>
+          </select>
+        </label>
+        <label class="vol">Schwierigkeit (CPU)
+          <select id="difficulty">
+            <option value="leicht">1 · Kreisliga – leicht</option>
+            <option value="mittel" selected>2 · Bezirksliga – mittel</option>
+            <option value="schwer">3 · Landesliga – schwer</option>
+            <option value="verband">4 · Verbandsliga – sehr schwer</option>
+            <option value="ober">5 · Oberliga – Experte</option>
+            <option value="regional">6 · Regionalliga – Halbprofi</option>
+            <option value="profi">7 · Profiliga – höchste Stufe</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <section class="pad" id="pad" aria-label="Steuerung für Touch">
+    <div class="stickzone">
+      <div class="stick" id="stick" aria-label="Joystick zum Laufen"><div class="knob" id="knob"></div></div>
+    </div>
+    <div class="acts">
+      <button data-k="shoot" class="b-shoot" type="button">Schuss</button>
+      <button data-k="pass" type="button">Pass</button>
+      <button data-k="cross" type="button">Flanke</button>
+      <button data-k="slide" type="button">Grätsche</button>
+      <button data-k="tackle" type="button">Tackling</button>
+      <button data-k="switch" type="button">Wechsel</button>
+      <button data-k="call" type="button">Anspiel</button>
+    </div>
+  </section>
+
+  <p class="rotatehint">Tipp: Handy quer halten – dann liegt die Steuerung neben dem Spielfeld.</p>
+  <p class="help" id="help">
+    Pfeiltasten / WASD: laufen · Leertaste: Schuss (halten = laden) · E: Pass · F: Flanke ·
+    G: Grätsche · T: Tackling · Q: Wechsel · I: Anspiel
+  </p>
+</main>
+<script src="engine.js"></script>
+<script src="update.js"></script>
+<script src="ai.js"></script>
+<script src="render.js"></script>
+<script src="names.js"></script>
+<script src="clubs.js"></script>
+<script src="menu.js"></script>
+<script src="credits.js"></script>
+<script src="league.js"></script>
+<script src="stats.js"></script>
+<script src="subs.js"></script>
+<script src="cup.js"></script>
+<script src="editor.js"></script>
+<script src="keys.js"></script>
+<script src="music.js"></script>
+<script src="install.js"></script>
+<script src="input.js"></script>
+</body>
+</html>
