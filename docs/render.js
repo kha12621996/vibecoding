@@ -9,9 +9,13 @@ const HAIRS = ['#15151B', '#4A2F1B', '#8A5A2B', '#D9B26A'];
 const VIEW = { l: 30, r: 30, t: 72, b: 44 };
 const VW = W + VIEW.l + VIEW.r, VH = H + VIEW.t + VIEW.b;   // 1020 × 656
 
+// Bildschirmpixel pro Spielwelt-Einheit; auf dem Handy deutlich kleiner als 1
+let viewScale = 1;
+
 function fitCanvas() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const rect = canvas.getBoundingClientRect();
+  if (rect.width > 0) viewScale = rect.width / VW;
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
   const sx = canvas.width / VW, sy = canvas.height / VH;
@@ -238,30 +242,40 @@ function drawPlayer(p, isControl, t) {
   shadow(p.x, p.y, 12);
   const moving = Math.hypot(p.vx, p.vy) > 25;
   drawSprite(p, t, moving);
-  drawNameTag(p, isControl);
+  const tagTop = drawNameTag(p, isControl);
   if (isControl) {
-    // Markierung des gesteuerten Spielers
+    // Markierung des gesteuerten Spielers (über dem Namensschild)
     const bob = Math.sin(t * 6) * 2;
+    const tip = tagTop - 3 + bob;
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y - 56 + bob); ctx.lineTo(p.x - 6, p.y - 65 + bob); ctx.lineTo(p.x + 6, p.y - 65 + bob);
+    ctx.moveTo(p.x, tip); ctx.lineTo(p.x - 6, tip - 9); ctx.lineTo(p.x + 6, tip - 9);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(p.x, p.y, 13, 6, 0, 0, Math.PI * 2); ctx.stroke();
   }
 }
 
-// Namensschild über dem Spieler; der gesteuerte Spieler wird hervorgehoben
+// Mindestgröße der Namen in echten Bildschirmpixeln, damit sie auch auf dem Handy lesbar bleiben
+const NAME_MIN_PX = 9, NAME_MIN_PX_CONTROL = 10.5;
+
+// Namensschild über dem Spieler; der gesteuerte Spieler wird hervorgehoben.
+// Gibt die Oberkante des Schilds zurück (für die Markierung darüber).
 function drawNameTag(p, isControl) {
   const name = playerName(p);
-  ctx.font = `${isControl ? 800 : 600} ${isControl ? 12 : 10}px Inter, sans-serif`;
+  const s = Math.max(0.05, viewScale);
+  const size = isControl ? Math.max(12, NAME_MIN_PX_CONTROL / s) : Math.max(10, NAME_MIN_PX / s);
+  ctx.font = `${isControl ? 800 : 600} ${size}px Inter, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const w = ctx.measureText(name).width + 10;
-  const y = p.y - 46;
+  const pad = size * 0.5, h = size * 1.4;
+  const w = ctx.measureText(name).width + pad * 2;
+  const bottom = p.y - 39;            // knapp über dem Kopf
+  const top = bottom - h, y = bottom - h / 2;
   ctx.fillStyle = isControl ? '#FFFFFF' : 'rgba(11,11,14,0.75)';
-  ctx.fillRect(p.x - w / 2, y - 7, w, 14);
+  ctx.fillRect(p.x - w / 2, top, w, h);
   ctx.fillStyle = isControl ? '#0B0B0E' : readableColor(teamColor(p.team));
-  ctx.fillText(name, p.x, y + 0.5);
+  ctx.fillText(name, p.x, y + size * 0.05);
+  return top;
 }
 
 function drawBall() {
